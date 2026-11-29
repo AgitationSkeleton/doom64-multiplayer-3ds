@@ -1,0 +1,514 @@
+{
+ "maps_measured": 68,
+ "coop_distance_quartiles": [
+  64,
+  91,
+  122
+ ],
+ "coop_distance_median": 91,
+ "coop_same_facing_ratio": 0.819,
+ "coop_in_a_row_ratio": 0.206,
+ "dm_count_quartiles": [
+  5,
+  6,
+  7
+ ],
+ "dm_count_min_max": [
+  4,
+  11
+ ],
+ "dm_per_million_units2_median": 0.81,
+ "dm_min_spacing_quartiles": [
+  555,
+  846,
+  1226
+ ],
+ "dm_wall_distance_quartiles": [
+  48,
+  72,
+  128
+ ],
+ "dm_nearest_weapon_quartiles": [
+  316,
+  672,
+  1041
+ ],
+ "per_map": [
+  {
+   "wad": "DOOM.WAD",
+   "map": "E1M1",
+   "dm": 5,
+   "coop": 4,
+   "area": 4497248
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E1M2",
+   "dm": 10,
+   "coop": 4,
+   "area": 9411616
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E1M3",
+   "dm": 9,
+   "coop": 4,
+   "area": 5681536
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E1M4",
+   "dm": 9,
+   "coop": 4,
+   "area": 6423872
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E1M5",
+   "dm": 8,
+   "coop": 4,
+   "area": 5247232
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E1M6",
+   "dm": 11,
+   "coop": 4,
+   "area": 9461728
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E1M7",
+   "dm": 10,
+   "coop": 4,
+   "area": 7237536
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E1M8",
+   "dm": 9,
+   "coop": 4,
+   "area": 27209824
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E1M9",
+   "dm": 10,
+   "coop": 4,
+   "area": 4903840
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E2M1",
+   "dm": 4,
+   "coop": 4,
+   "area": 3520544
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E2M2",
+   "dm": 7,
+   "coop": 4,
+   "area": 10718432
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E2M3",
+   "dm": 4,
+   "coop": 4,
+   "area": 5011776
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E2M4",
+   "dm": 7,
+   "coop": 4,
+   "area": 9382432
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E2M5",
+   "dm": 5,
+   "coop": 4,
+   "area": 9053632
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E2M6",
+   "dm": 5,
+   "coop": 4,
+   "area": 6264032
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E2M7",
+   "dm": 5,
+   "coop": 4,
+   "area": 7723968
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E2M8",
+   "dm": 7,
+   "coop": 4,
+   "area": 11239200
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E2M9",
+   "dm": 8,
+   "coop": 4,
+   "area": 2872320
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E3M1",
+   "dm": 4,
+   "coop": 4,
+   "area": 4474560
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E3M2",
+   "dm": 5,
+   "coop": 4,
+   "area": 4105152
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E3M3",
+   "dm": 7,
+   "coop": 4,
+   "area": 4861568
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E3M4",
+   "dm": 4,
+   "coop": 4,
+   "area": 6041600
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E3M5",
+   "dm": 5,
+   "coop": 4,
+   "area": 8226624
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E3M6",
+   "dm": 6,
+   "coop": 4,
+   "area": 31560192
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E3M7",
+   "dm": 4,
+   "coop": 4,
+   "area": 10375968
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E3M8",
+   "dm": 4,
+   "coop": 4,
+   "area": 9167424
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E3M9",
+   "dm": 4,
+   "coop": 4,
+   "area": 9289696
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E4M1",
+   "dm": 4,
+   "coop": 4,
+   "area": 1462112
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E4M2",
+   "dm": 5,
+   "coop": 4,
+   "area": 2887072
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E4M3",
+   "dm": 4,
+   "coop": 4,
+   "area": 9609728
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E4M4",
+   "dm": 6,
+   "coop": 4,
+   "area": 2734464
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E4M5",
+   "dm": 6,
+   "coop": 4,
+   "area": 7389824
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E4M6",
+   "dm": 5,
+   "coop": 4,
+   "area": 5449984
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E4M7",
+   "dm": 5,
+   "coop": 4,
+   "area": 5553920
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E4M8",
+   "dm": 4,
+   "coop": 4,
+   "area": 6426592
+  },
+  {
+   "wad": "DOOM.WAD",
+   "map": "E4M9",
+   "dm": 6,
+   "coop": 4,
+   "area": 7221376
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP01",
+   "dm": 4,
+   "coop": 4,
+   "area": 5764160
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP02",
+   "dm": 6,
+   "coop": 4,
+   "area": 1833984
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP03",
+   "dm": 4,
+   "coop": 4,
+   "area": 3014400
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP04",
+   "dm": 5,
+   "coop": 4,
+   "area": 1608608
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP05",
+   "dm": 5,
+   "coop": 4,
+   "area": 3993728
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP06",
+   "dm": 6,
+   "coop": 4,
+   "area": 5035264
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP07",
+   "dm": 6,
+   "coop": 4,
+   "area": 4167680
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP08",
+   "dm": 6,
+   "coop": 4,
+   "area": 5349728
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP09",
+   "dm": 7,
+   "coop": 4,
+   "area": 8216224
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP10",
+   "dm": 9,
+   "coop": 4,
+   "area": 11296544
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP11",
+   "dm": 7,
+   "coop": 4,
+   "area": 5858048
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP12",
+   "dm": 6,
+   "coop": 4,
+   "area": 15714976
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP13",
+   "dm": 8,
+   "coop": 4,
+   "area": 11062400
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP14",
+   "dm": 7,
+   "coop": 4,
+   "area": 8579808
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP15",
+   "dm": 8,
+   "coop": 4,
+   "area": 18252480
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP16",
+   "dm": 7,
+   "coop": 4,
+   "area": 16108320
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP17",
+   "dm": 7,
+   "coop": 4,
+   "area": 5304576
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP18",
+   "dm": 5,
+   "coop": 4,
+   "area": 11526304
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP19",
+   "dm": 6,
+   "coop": 4,
+   "area": 27408320
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP20",
+   "dm": 9,
+   "coop": 4,
+   "area": 27352896
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP21",
+   "dm": 6,
+   "coop": 4,
+   "area": 7767968
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP22",
+   "dm": 5,
+   "coop": 4,
+   "area": 1981376
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP23",
+   "dm": 7,
+   "coop": 4,
+   "area": 9651392
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP24",
+   "dm": 6,
+   "coop": 4,
+   "area": 17496512
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP25",
+   "dm": 6,
+   "coop": 4,
+   "area": 7192032
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP26",
+   "dm": 7,
+   "coop": 4,
+   "area": 7008448
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP27",
+   "dm": 8,
+   "coop": 4,
+   "area": 11449344
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP28",
+   "dm": 5,
+   "coop": 4,
+   "area": 9580832
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP29",
+   "dm": 4,
+   "coop": 4,
+   "area": 11472672
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP30",
+   "dm": 5,
+   "coop": 4,
+   "area": 4566544
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP31",
+   "dm": 7,
+   "coop": 4,
+   "area": 17919392
+  },
+  {
+   "wad": "DOOM2.WAD",
+   "map": "MAP32",
+   "dm": 5,
+   "coop": 4,
+   "area": 10022912
+  }
+ ]
+}

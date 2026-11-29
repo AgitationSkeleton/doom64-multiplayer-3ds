@@ -1,0 +1,61 @@
+# Doom 64 Multiplayer for 3DS. Nothing made from a Doom 64 ROM (or from a Brutal Doom 64 install) is ever committed.
+
+# Build output
+/build*/
+/dist/
+*.3dsx
+*.cia
+*.elf
+*.smdh
+*.bnr
+*.shbin
+*.o
+*.d
+*.map
+# The builder's engine files are committed (no game data: see scripts/make_engine.py)
+!/tools/builder/engine/engine.3dsx
+!/tools/builder/engine/engine.cia
+
+# Game data made from your own ROM
+/data/
+/romfs/
+*.z64
+*.Z64
+*.v64
+*.V64
+*.n64
+*.N64
+*.rom
+*.ROM
+*.wad
+*.WAD
+*.wmd
+*.WMD
+*.wsd
+*.WSD
+*.wdd
+*.WDD
+*.lmp
+*.pk3
+*.PK3
+*.pk7
+*.zip
+*.7z
+*.bin
+*.sav
+*.eep
+*.mpk
+# ...except the LIMEWAR pack-in levels (by Vio, CC0), already converted
+!/game/tools/patcher/data/limewar_maps.wad
+
+# makerom and bannertool, downloaded locally
+/tools/3ds/bin/
+__pycache__/
+*.pyc
+*.log
+
+# Editors and OS
+.vs/
+.vscode/
+desktop.ini
+Thumbs.db

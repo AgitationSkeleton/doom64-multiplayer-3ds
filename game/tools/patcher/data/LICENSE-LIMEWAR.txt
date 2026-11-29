@@ -1,0 +1,12 @@
+LIMEWAR deathmatch levels (MAP40-MAP50 in limewar_maps.wad)
+Levels by Vio, the romhack author. Eleven unique deathmatch levels converted from Doom 2 to Doom 64.
+
+The author releases this level data into the public domain under
+Creative Commons Zero v1.0 Universal (CC0 1.0):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+You may copy, modify, distribute and use the levels, including commercially, without asking
+permission. Credit is appreciated but not required.
+
+This covers the level data only (map geometry, things, scripts). Textures, sounds and other
+Doom 64 assets the levels use come from the user's own Doom 64 ROM and are not included.

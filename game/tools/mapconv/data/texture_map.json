@@ -1,0 +1,2946 @@
+{
+ "_comment": "PC Doom 1/2 texture -> Doom 64 (N64) texture names. Source of truth. Entries with a 'why' are hand-picked (tools/texmap_hand.py); plain strings are automatic image matches (tools/build_texmap.py) for names no converted map uses yet. Per-role keys (step, pitedge, pitedge_<liquid>, upper, door, mid2) override the pick in that role. 'switches': PC switch -> Doom 64 switch overlay (A/B pair) + wall behind it. 'role_rules': context rules (see README 'Textures'). Names only, no game data.",
+ "walls": {
+  "AASHITTY": "C87",
+  "AASTINKY": "C52",
+  "ASHWALL": {
+   "tex": "C67",
+   "why": "family rule: dark rock (not used by a converted map yet)"
+  },
+  "ASHWALL2": {
+   "tex": "C67",
+   "why": "dark volcanic rock -> D64 dark rough stones"
+  },
+  "ASHWALL3": {
+   "tex": "C65",
+   "why": "dark brown rock -> D64 brown rock"
+  },
+  "ASHWALL4": {
+   "tex": "C67",
+   "why": "dark rock"
+  },
+  "ASHWALL6": {
+   "tex": "C65",
+   "why": "brown rock"
+  },
+  "ASHWALL7": {
+   "tex": "C67",
+   "why": "dark rock"
+  },
+  "BFALL1": {
+   "tex": "BLOODA",
+   "why": "bloodfall -> D64 blood"
+  },
+  "BFALL2": {
+   "tex": "BLOODA",
+   "why": "bloodfall"
+  },
+  "BFALL3": {
+   "tex": "BLOODA",
+   "why": "bloodfall"
+  },
+  "BFALL4": {
+   "tex": "BLOODA",
+   "why": "bloodfall"
+  },
+  "BIGBRIK1": {
+   "tex": "C50",
+   "why": "brown big bricks -> D64 brick"
+  },
+  "BIGBRIK2": {
+   "tex": "C44",
+   "why": "grey big bricks -> D64 grey stone blocks"
+  },
+  "BIGBRIK3": {
+   "tex": "C50",
+   "why": "brown bricks with light strip -> D64 brick"
+  },
+  "BIGDOOR1": {
+   "tex": "SDOORB",
+   "why": "UAC grey door -> D64 tech door"
+  },
+  "BIGDOOR2": {
+   "tex": "SDOORA",
+   "why": "grey tech door -> D64 tech door"
+  },
+  "BIGDOOR3": {
+   "tex": "SDOORC",
+   "why": "green tech door -> D64 tech door"
+  },
+  "BIGDOOR4": {
+   "tex": "SDOORE",
+   "why": "brown tech door -> D64 rust tech door"
+  },
+  "BIGDOOR5": {
+   "tex": "C102",
+   "why": "wooden door with iron bands -> D64 banded wood"
+  },
+  "BIGDOOR6": {
+   "tex": "C102",
+   "why": "wooden door -> D64 banded wood"
+  },
+  "BIGDOOR7": {
+   "tex": "C102B",
+   "why": "wooden skull door -> D64 banded wood"
+  },
+  "BLAKWAL1": "C102B",
+  "BLAKWAL2": "C34",
+  "BLODGR1": {
+   "tex": "BLOODA",
+   "why": "family rule: blood (not used by a converted map yet)"
+  },
+  "BLODGR2": {
+   "tex": "BLOODA",
+   "why": "family rule: blood (not used by a converted map yet)"
+  },
+  "BLODGR3": {
+   "tex": "BLOODA",
+   "why": "family rule: blood (not used by a converted map yet)"
+  },
+  "BLODGR4": {
+   "tex": "BLOODA",
+   "why": "family rule: blood (not used by a converted map yet)"
+  },
+  "BLODRIP1": {
+   "tex": "BLOODA",
+   "why": "blood drip -> D64 blood"
+  },
+  "BLODRIP2": {
+   "tex": "BLOODA",
+   "why": "family rule: blood (not used by a converted map yet)"
+  },
+  "BLODRIP3": {
+   "tex": "BLOODA",
+   "why": "family rule: blood (not used by a converted map yet)"
+  },
+  "BLODRIP4": {
+   "tex": "BLOODA",
+   "why": "family rule: blood (not used by a converted map yet)"
+  },
+  "BRICK1": {
+   "tex": "C50",
+   "why": "family rule: brick (not used by a converted map yet)"
+  },
+  "BRICK10": {
+   "tex": "C108",
+   "why": "mossy green brick -> D64 mossy green stone"
+  },
+  "BRICK11": {
+   "tex": "C50",
+   "why": "family rule: brick (not used by a converted map yet)"
+  },
+  "BRICK12": {
+   "tex": "C50",
+   "why": "family rule: brick (not used by a converted map yet)"
+  },
+  "BRICK2": {
+   "tex": "C50",
+   "why": "family rule: brick (not used by a converted map yet)"
+  },
+  "BRICK3": {
+   "tex": "C50",
+   "why": "family rule: brick (not used by a converted map yet)"
+  },
+  "BRICK4": {
+   "tex": "C50",
+   "why": "family rule: brick (not used by a converted map yet)"
+  },
+  "BRICK5": {
+   "tex": "C50",
+   "why": "family rule: brick (not used by a converted map yet)"
+  },
+  "BRICK6": {
+   "tex": "C50",
+   "why": "family rule: brick (not used by a converted map yet)"
+  },
+  "BRICK7": {
+   "tex": "C50",
+   "why": "family rule: brick (not used by a converted map yet)"
+  },
+  "BRICK8": {
+   "tex": "C50",
+   "why": "family rule: brick (not used by a converted map yet)"
+  },
+  "BRICK9": {
+   "tex": "C50",
+   "why": "family rule: brick (not used by a converted map yet)"
+  },
+  "BRICKLIT": {
+   "tex": "C50",
+   "why": "family rule: brick (not used by a converted map yet)"
+  },
+  "BRNBIGC": {
+   "tex": "C46",
+   "why": "family rule: brown wall (not used by a converted map yet)"
+  },
+  "BRNBIGL": {
+   "tex": "C46",
+   "why": "family rule: brown wall (not used by a converted map yet)"
+  },
+  "BRNBIGR": {
+   "tex": "C46",
+   "why": "family rule: brown wall (not used by a converted map yet)"
+  },
+  "BRNPOIS": {
+   "tex": "SPACECD",
+   "why": "brown wall with poison sign -> D64 hazard-stripe panel"
+  },
+  "BRNPOIS2": {
+   "tex": "C46",
+   "why": "family rule: brown wall (not used by a converted map yet)"
+  },
+  "BRNSMAL1": {
+   "tex": "C88",
+   "why": "small window grate -> D64 masked grate"
+  },
+  "BRNSMAL2": {
+   "tex": "C88",
+   "why": "small window grate -> D64 masked grate"
+  },
+  "BRNSMALC": {
+   "tex": "C88",
+   "why": "small window grate -> D64 masked grate"
+  },
+  "BRNSMALL": {
+   "tex": "C88",
+   "why": "small window grate -> D64 masked grate"
+  },
+  "BRNSMALR": {
+   "tex": "C88",
+   "why": "small window grate -> D64 masked grate"
+  },
+  "BRONZE1": {
+   "tex": "C53",
+   "why": "dark bronze riveted metal -> D64 rust riveted metal"
+  },
+  "BRONZE2": {
+   "tex": "C53",
+   "why": "bronze metal -> D64 rust riveted metal"
+  },
+  "BRONZE3": {
+   "tex": "C53",
+   "why": "bronze metal -> D64 rust riveted metal"
+  },
+  "BRONZE4": {
+   "tex": "C53",
+   "why": "bronze with lights -> D64 rust riveted metal (also D64's commonest riser)"
+  },
+  "BROVINE": {
+   "tex": "C46",
+   "why": "family rule: brown wall (not used by a converted map yet)"
+  },
+  "BROVINE2": {
+   "tex": "C44B",
+   "why": "brown wall with vines -> D64 stone with green vines"
+  },
+  "BROWN1": {
+   "tex": "C46",
+   "why": "brown vertical panels -> D64 dark wooden planks",
+   "step": "C65"
+  },
+  "BROWN144": {
+   "tex": "C403",
+   "why": "brown earth/wood -> D64 brown earth (was C77 gold star lattice: wrong)",
+   "step": "C65"
+  },
+  "BROWN96": {
+   "tex": "C46",
+   "why": "brown panels -> D64 dark wooden planks",
+   "step": "C65"
+  },
+  "BROWNGRN": {
+   "tex": "C109",
+   "why": "brown/green slimy wall -> D64 dark mossy stone (was C301, a 32px trim)"
+  },
+  "BROWNHUG": {
+   "tex": "C64",
+   "why": "narrow dark-brown trim -> D64 dark rust brown (was C86 planks)",
+   "step": "C65"
+  },
+  "BROWNPIP": {
+   "tex": "SPACECI",
+   "why": "brown wall with pipes -> D64 rust horizontal pipe bands"
+  },
+  "BROWNWEL": {
+   "tex": "C46",
+   "why": "family rule: brown wall (not used by a converted map yet)"
+  },
+  "BRWINDOW": {
+   "tex": "C500",
+   "why": "family rule: window (not used by a converted map yet)"
+  },
+  "BSTONE1": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "BSTONE2": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "BSTONE3": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "CEMENT1": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "CEMENT2": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "CEMENT3": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "CEMENT4": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "CEMENT5": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "CEMENT6": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "CEMENT7": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "CEMENT8": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "CEMENT9": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "CEMPOIS": "C10",
+  "COMP2": {
+   "tex": "SPACEAT",
+   "why": "family rule: computer panel (not used by a converted map yet)"
+  },
+  "COMPBLUE": {
+   "tex": "SPACEBQ",
+   "why": "blue computer grid -> D64 blue circuit panel"
+  },
+  "COMPOHSO": {
+   "tex": "SPACEAT",
+   "why": "family rule: computer panel (not used by a converted map yet)"
+  },
+  "COMPSPAN": {
+   "tex": "SPACEBE",
+   "why": "narrow grey support -> D64 32px metal support"
+  },
+  "COMPSTA1": {
+   "tex": "SMONAA",
+   "why": "computer station -> D64 animated monitor"
+  },
+  "COMPSTA2": {
+   "tex": "SMONBA",
+   "why": "computer station -> D64 animated monitor"
+  },
+  "COMPTALL": {
+   "tex": "SPACEAT",
+   "why": "computer bank -> D64 computer panel"
+  },
+  "COMPTILE": {
+   "tex": "SPACEAT",
+   "why": "family rule: computer panel (not used by a converted map yet)"
+  },
+  "COMPUTE1": {
+   "tex": "SMONEA",
+   "why": "family rule: computer (not used by a converted map yet)"
+  },
+  "COMPUTE2": {
+   "tex": "SMONEA",
+   "why": "family rule: computer (not used by a converted map yet)"
+  },
+  "COMPUTE3": {
+   "tex": "SMONEA",
+   "why": "family rule: computer (not used by a converted map yet)"
+  },
+  "COMPWERD": {
+   "tex": "SMONCA",
+   "why": "computers -> D64 animated monitor"
+  },
+  "CRACKLE2": {
+   "tex": "CASFL98",
+   "why": "family rule: lava cracks (not used by a converted map yet)"
+  },
+  "CRACKLE4": {
+   "tex": "CASFL98",
+   "why": "family rule: lava cracks (not used by a converted map yet)"
+  },
+  "CRATE1": {
+   "tex": "CASF80",
+   "why": "brown crate -> D64 crate box art"
+  },
+  "CRATE2": {
+   "tex": "CASF80",
+   "why": "grey crate -> D64 crate box art"
+  },
+  "CRATE3": {
+   "tex": "CASF80",
+   "why": "crate -> D64 crate box art"
+  },
+  "CRATELIT": {
+   "tex": "CASF80",
+   "why": "crate with light -> D64 crate box art"
+  },
+  "CRATINY": {
+   "tex": "CASF80",
+   "why": "small crates -> D64 crate box art"
+  },
+  "CRATWIDE": {
+   "tex": "CASF80",
+   "why": "crates -> D64 crate box art"
+  },
+  "DBRAIN1": {
+   "tex": "H113",
+   "why": "brain -> D64 organic blobs"
+  },
+  "DBRAIN2": "H44",
+  "DBRAIN3": "H44",
+  "DBRAIN4": "H44",
+  "DOOR1": {
+   "tex": "SDOORE",
+   "why": "small door -> D64 tech door"
+  },
+  "DOOR3": {
+   "tex": "SDOORE",
+   "why": "small door -> D64 tech door"
+  },
+  "DOORBLU": {
+   "tex": "CBTRAKA",
+   "why": "blue key frame -> D64 blue key track"
+  },
+  "DOORBLU2": {
+   "tex": "CBTRAKA",
+   "why": "blue key frame -> D64 blue key track"
+  },
+  "DOORHI": "SDOORE",
+  "DOORRED": {
+   "tex": "CRTRAKA",
+   "why": "red key frame -> D64 red key track"
+  },
+  "DOORRED2": {
+   "tex": "CRTRAKA",
+   "why": "red key frame -> D64 red key track"
+  },
+  "DOORSTOP": {
+   "tex": "CTRAK1",
+   "why": "door stop -> D64 door track"
+  },
+  "DOORTRAK": {
+   "tex": "CTRAK0",
+   "why": "door track -> D64 door track"
+  },
+  "DOORYEL": {
+   "tex": "CYTRAKA",
+   "why": "yellow key frame -> D64 yellow key track"
+  },
+  "DOORYEL2": {
+   "tex": "CYTRAKA",
+   "why": "yellow key frame -> D64 yellow key track"
+  },
+  "EXITDOOR": {
+   "tex": "SDOORE",
+   "why": "exit door -> D64 tech door"
+  },
+  "EXITSIGN": {
+   "tex": "SEXIT",
+   "why": "exit sign -> D64 exit sign"
+  },
+  "EXITSTON": "SPACECE",
+  "FIREBLU1": {
+   "tex": "BLOODA",
+   "why": "family rule: fire/lava (not used by a converted map yet)"
+  },
+  "FIREBLU2": {
+   "tex": "BLOODA",
+   "why": "family rule: fire/lava (not used by a converted map yet)"
+  },
+  "FIRELAV2": {
+   "tex": "CASFL98",
+   "why": "lava wall"
+  },
+  "FIRELAV3": {
+   "tex": "CASFL98",
+   "why": "lava wall"
+  },
+  "FIRELAVA": {
+   "tex": "CASFL98",
+   "why": "lava wall -> D64 cracked lava (was SLUDGEA)"
+  },
+  "FIREMAG1": {
+   "tex": "BLOODA",
+   "why": "molten red -> D64 red liquid"
+  },
+  "FIREMAG2": {
+   "tex": "BLOODA",
+   "why": "family rule: fire/lava (not used by a converted map yet)"
+  },
+  "FIREMAG3": {
+   "tex": "BLOODA",
+   "why": "family rule: fire/lava (not used by a converted map yet)"
+  },
+  "FIREWALA": {
+   "tex": "BLOODA",
+   "why": "family rule: fire/lava (not used by a converted map yet)"
+  },
+  "FIREWALB": {
+   "tex": "BLOODA",
+   "why": "family rule: fire/lava (not used by a converted map yet)"
+  },
+  "FIREWALL": {
+   "tex": "BLOODA",
+   "why": "family rule: fire/lava (not used by a converted map yet)"
+  },
+  "GRAY1": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "GRAY2": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "GRAY4": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "GRAY5": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "GRAY7": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "GRAYBIG": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "GRAYDANG": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "GRAYPOIS": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "GRAYTALL": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "GRAYVINE": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "GSTFONT1": {
+   "tex": "C308",
+   "why": "green stone fountain face -> D64 green stone face"
+  },
+  "GSTFONT2": {
+   "tex": "C108",
+   "why": "family rule: green stone (not used by a converted map yet)"
+  },
+  "GSTFONT3": {
+   "tex": "C108",
+   "why": "family rule: green stone (not used by a converted map yet)"
+  },
+  "GSTGARG": {
+   "tex": "C306",
+   "why": "green stone gargoyle -> D64 green gargoyle face"
+  },
+  "GSTLION": {
+   "tex": "C308",
+   "why": "green stone lion face -> D64 green stone face"
+  },
+  "GSTONE1": {
+   "tex": "C108",
+   "why": "green stone blocks -> D64 green mossy stone blocks (was HELLAQ, a face)"
+  },
+  "GSTONE2": {
+   "tex": "C108",
+   "why": "green stone blocks with red trim -> D64 green stone blocks"
+  },
+  "GSTSATYR": {
+   "tex": "C302",
+   "why": "green stone satyr face -> D64 stone face"
+  },
+  "GSTVINE1": {
+   "tex": "C44B",
+   "why": "green stone with vines -> D64 stone with vines"
+  },
+  "GSTVINE2": {
+   "tex": "C44B",
+   "why": "green stone with vines -> D64 stone with vines"
+  },
+  "ICKDOOR1": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "ICKWALL1": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "ICKWALL2": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "ICKWALL3": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "ICKWALL4": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "ICKWALL5": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "ICKWALL6": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "ICKWALL7": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "LITE2": {
+   "tex": "SPACEBO",
+   "why": "family rule: light strip (not used by a converted map yet)"
+  },
+  "LITE3": {
+   "tex": "SPACEBO",
+   "why": "white light strip -> D64 16px light column",
+   "step": "SPACEAN"
+  },
+  "LITE4": {
+   "tex": "SPACEBO",
+   "why": "family rule: light strip (not used by a converted map yet)"
+  },
+  "LITE5": {
+   "tex": "SPACEBO",
+   "why": "light strip -> D64 16px light column"
+  },
+  "LITE96": {
+   "tex": "SPACEBO",
+   "why": "family rule: light strip (not used by a converted map yet)"
+  },
+  "LITEBLU1": {
+   "tex": "STRAKB",
+   "why": "blue light strip -> D64 animated blue light strip"
+  },
+  "LITEBLU2": {
+   "tex": "SPACEBO",
+   "why": "family rule: light strip (not used by a converted map yet)"
+  },
+  "LITEBLU3": {
+   "tex": "SPACEBO",
+   "why": "family rule: light strip (not used by a converted map yet)"
+  },
+  "LITEBLU4": {
+   "tex": "STRAKB",
+   "why": "blue light strip -> D64 animated blue light strip",
+   "step": "SPACECN"
+  },
+  "LITEMET": {
+   "tex": "SPACEBO",
+   "why": "family rule: light strip (not used by a converted map yet)"
+  },
+  "LITERED": {
+   "tex": "SPACEBO",
+   "why": "family rule: light strip (not used by a converted map yet)"
+  },
+  "LITESTON": {
+   "tex": "SPACEBO",
+   "why": "family rule: light strip (not used by a converted map yet)"
+  },
+  "MARBFAC2": {
+   "tex": "C306",
+   "why": "green marble demon face -> D64 green demon face"
+  },
+  "MARBFAC3": {
+   "tex": "C306",
+   "why": "marble demon face"
+  },
+  "MARBFAC4": {
+   "tex": "C42",
+   "why": "grey marble face -> D64 grey demon face"
+  },
+  "MARBFACE": {
+   "tex": "C59",
+   "why": "marble pentagram face -> D64 stone pentagram"
+  },
+  "MARBGRAY": {
+   "tex": "HELLAF",
+   "why": "grey cracked marble -> D64 cracked marble (was HELLAS, a demon symbol)",
+   "step": "HELLAB"
+  },
+  "MARBLE1": {
+   "tex": "C108",
+   "why": "green marble blocks -> D64 green stone blocks"
+  },
+  "MARBLE2": {
+   "tex": "C108",
+   "why": "green marble -> D64 green stone blocks"
+  },
+  "MARBLE3": {
+   "tex": "C109",
+   "why": "green marble panels -> D64 dark green stone"
+  },
+  "MARBLOD1": {
+   "tex": "C109",
+   "why": "green marble with blood -> D64 dark green stone",
+   "pitedge": "HELLAN",
+   "pitedge_keep": true
+  },
+  "METAL": {
+   "tex": "SPACEBG",
+   "why": "dark metal panels -> D64 rust panel"
+  },
+  "METAL1": {
+   "tex": "SPACEBA",
+   "why": "octagon metal -> D64 hex panel"
+  },
+  "METAL2": {
+   "tex": "SPACEC",
+   "why": "dark green seamed metal -> D64 grey-green metal"
+  },
+  "METAL3": {
+   "tex": "SPACEBH",
+   "why": "dark metal panel -> D64 rust panel"
+  },
+  "METAL4": {
+   "tex": "SPACEC",
+   "why": "dark metal -> D64 grey-green metal"
+  },
+  "METAL5": {
+   "tex": "SPACEC",
+   "why": "dark metal -> D64 grey-green metal"
+  },
+  "METAL6": {
+   "tex": "SPACEC",
+   "why": "metal with light strip -> D64 grey-green metal"
+  },
+  "METAL7": {
+   "tex": "SPACEC",
+   "why": "metal with light strip -> D64 grey-green metal"
+  },
+  "MIDBARS1": {
+   "tex": "C97",
+   "why": "bars -> D64 masked bars"
+  },
+  "MIDBARS3": {
+   "tex": "C97",
+   "why": "bars -> D64 masked bars"
+  },
+  "MIDBRN1": {
+   "tex": "C97",
+   "why": "brown bars -> D64 masked bars"
+  },
+  "MIDBRONZ": {
+   "tex": "C88",
+   "why": "bronze grate -> D64 masked grate"
+  },
+  "MIDGRATE": {
+   "tex": "C88",
+   "why": "grate -> D64 masked grid grate"
+  },
+  "MIDSPACE": {
+   "tex": "C500",
+   "why": "window grid -> D64 masked window grid"
+  },
+  "MIDVINE1": "H94",
+  "MIDVINE2": "C201",
+  "MODWALL1": {
+   "tex": "SPACEAK",
+   "why": "family rule: modular panel (not used by a converted map yet)"
+  },
+  "MODWALL2": {
+   "tex": "SPACEAK",
+   "why": "family rule: modular panel (not used by a converted map yet)"
+  },
+  "MODWALL3": {
+   "tex": "SPACEAK",
+   "why": "grey modular panels -> D64 framed panel"
+  },
+  "MODWALL4": {
+   "tex": "SPACEAK",
+   "why": "family rule: modular panel (not used by a converted map yet)"
+  },
+  "NUKE24": {
+   "tex": "SLIMEA",
+   "why": "family rule: nukage (not used by a converted map yet)"
+  },
+  "NUKEDGE1": {
+   "tex": "SLIMEA",
+   "why": "family rule: nukage (not used by a converted map yet)"
+  },
+  "NUKEPOIS": {
+   "tex": "SLIMEA",
+   "why": "family rule: nukage (not used by a converted map yet)"
+  },
+  "NUKESLAD": {
+   "tex": "SLIMEA",
+   "why": "family rule: nukage (not used by a converted map yet)"
+  },
+  "PANBLACK": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANBLUE": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANBOOK": {
+   "tex": "C21",
+   "why": "family rule: bookcase (not used by a converted map yet)"
+  },
+  "PANBORD1": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANBORD2": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANCASE1": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANCASE2": {
+   "tex": "C86",
+   "why": "wooden case -> D64 planks",
+   "step": "CASFL94"
+  },
+  "PANEL1": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANEL2": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANEL3": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANEL4": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANEL5": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANEL6": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANEL7": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANEL8": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANEL9": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PANRED": {
+   "tex": "C46",
+   "why": "family rule: wood panels (not used by a converted map yet)"
+  },
+  "PIPE1": {
+   "tex": "SPACECC",
+   "why": "family rule: pipes (not used by a converted map yet)"
+  },
+  "PIPE2": {
+   "tex": "SPACECC",
+   "why": "family rule: pipes (not used by a converted map yet)"
+  },
+  "PIPE4": {
+   "tex": "SPACECC",
+   "why": "family rule: pipes (not used by a converted map yet)"
+  },
+  "PIPE6": {
+   "tex": "SPACECC",
+   "why": "family rule: pipes (not used by a converted map yet)"
+  },
+  "PIPES": {
+   "tex": "SPACECC",
+   "why": "vertical pipes -> D64 vertical tubes"
+  },
+  "PIPEWAL1": {
+   "tex": "SPACECI",
+   "why": "brown pipe wall -> D64 rust horizontal pipe bands"
+  },
+  "PIPEWAL2": {
+   "tex": "SPACECI",
+   "why": "brown pipe wall -> D64 rust horizontal pipe bands"
+  },
+  "PLANET1": "SPACECA",
+  "PLAT1": {
+   "tex": "SPACEBS",
+   "why": "lift side -> D64 machinery (used on D64 lifts)"
+  },
+  "REDWALL": {
+   "tex": "C4",
+   "why": "family rule: red brick (not used by a converted map yet)"
+  },
+  "REDWALL1": {
+   "tex": "C4",
+   "why": "family rule: red brick (not used by a converted map yet)"
+  },
+  "ROCK1": {
+   "tex": "C56",
+   "why": "dark grey cobbles -> D64 grey cobblestones"
+  },
+  "ROCK2": {
+   "tex": "C401",
+   "why": "green-grey cobbles -> D64 grey-green rock"
+  },
+  "ROCK3": {
+   "tex": "C55",
+   "why": "dark cobbles -> D64 cobblestones"
+  },
+  "ROCK4": {
+   "tex": "C56",
+   "why": "grey cobbles"
+  },
+  "ROCK5": {
+   "tex": "C65",
+   "why": "brown rock -> D64 brown rock"
+  },
+  "ROCKRED1": {
+   "tex": "C56",
+   "why": "family rule: rock (not used by a converted map yet)"
+  },
+  "ROCKRED2": {
+   "tex": "C56",
+   "why": "family rule: rock (not used by a converted map yet)"
+  },
+  "ROCKRED3": {
+   "tex": "C56",
+   "why": "family rule: rock (not used by a converted map yet)"
+  },
+  "SFALL1": {
+   "tex": "SLIMEA",
+   "why": "slimefall -> D64 slime"
+  },
+  "SFALL2": {
+   "tex": "SLIMEA",
+   "why": "slimefall"
+  },
+  "SFALL3": {
+   "tex": "SLIMEA",
+   "why": "slimefall"
+  },
+  "SFALL4": {
+   "tex": "SLIMEA",
+   "why": "slimefall"
+  },
+  "SHAWN1": {
+   "tex": "SPACEAQ",
+   "why": "shiny silver UAC metal -> D64 light ribbed panel"
+  },
+  "SHAWN2": {
+   "tex": "SPACEAC",
+   "why": "shiny silver metal -> D64 light ribbed metal",
+   "step": "SPACEAQ"
+  },
+  "SHAWN3": {
+   "tex": "SPACEAQ",
+   "why": "silver metal -> D64 light ribbed panel"
+  },
+  "SILVER1": {
+   "tex": "SPACEAW",
+   "why": "silver tech"
+  },
+  "SILVER2": {
+   "tex": "SPACEAS",
+   "why": "silver with blue windows -> D64 panel with screen window"
+  },
+  "SILVER3": {
+   "tex": "SPACEAT",
+   "why": "silver computer panel -> D64 computer panel"
+  },
+  "SKIN2": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKINBORD": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKINCUT": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKINEDGE": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKINFACE": {
+   "tex": "H112",
+   "why": "flesh with faces -> D64 organic flesh"
+  },
+  "SKINLOW": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKINMET1": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKINMET2": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKINSCAB": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKINSYMB": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKINTEK1": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKINTEK2": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKSNAKE1": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKSNAKE2": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKSPINE1": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKSPINE2": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKULWAL3": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKULWALL": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SKY1": "BLANK",
+  "SKY2": "BLANK",
+  "SKY3": "BLANK",
+  "SKY4": "BLANK",
+  "SK_LEFT": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SK_RIGHT": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SLADPOIS": {
+   "tex": "C109",
+   "why": "family rule: slimy stone (not used by a converted map yet)"
+  },
+  "SLADRIP1": {
+   "tex": "C109",
+   "why": "family rule: slimy stone (not used by a converted map yet)"
+  },
+  "SLADRIP2": {
+   "tex": "C109",
+   "why": "family rule: slimy stone (not used by a converted map yet)"
+  },
+  "SLADRIP3": {
+   "tex": "C109",
+   "why": "family rule: slimy stone (not used by a converted map yet)"
+  },
+  "SLADSKUL": {
+   "tex": "C109",
+   "why": "family rule: slimy stone (not used by a converted map yet)"
+  },
+  "SLADWALL": {
+   "tex": "C109",
+   "why": "family rule: slimy stone (not used by a converted map yet)"
+  },
+  "SLOPPY1": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SLOPPY2": {
+   "tex": "H112",
+   "why": "family rule: flesh (not used by a converted map yet)"
+  },
+  "SPACEW2": {
+   "tex": "SPACEAT",
+   "why": "family rule: computer panel (not used by a converted map yet)"
+  },
+  "SPACEW3": {
+   "tex": "SMONDA",
+   "why": "computer readouts -> D64 animated monitor"
+  },
+  "SPACEW4": {
+   "tex": "SPACEAP",
+   "why": "grey screwed panel -> D64 riveted panel"
+  },
+  "SPCDOOR1": {
+   "tex": "SDOORFA",
+   "why": "space door -> D64 space door"
+  },
+  "SPCDOOR2": {
+   "tex": "SDOORFB",
+   "why": "space door"
+  },
+  "SPCDOOR3": {
+   "tex": "SDOORGA",
+   "why": "space door"
+  },
+  "SPCDOOR4": {
+   "tex": "SDOORGB",
+   "why": "space door"
+  },
+  "SP_DUDE1": {
+   "tex": "C108",
+   "why": "hanging bodies on green stone -> plain D64 green stone (no corpse art)"
+  },
+  "SP_DUDE2": {
+   "tex": "C108",
+   "why": "hanging bodies on green stone -> plain D64 green stone"
+  },
+  "SP_DUDE3": {
+   "tex": "C108",
+   "why": "family rule: green stone (not used by a converted map yet)"
+  },
+  "SP_DUDE4": {
+   "tex": "C108",
+   "why": "hanging body on green stone -> plain D64 green stone"
+  },
+  "SP_DUDE5": {
+   "tex": "C108",
+   "why": "hanging body on green stone"
+  },
+  "SP_DUDE6": {
+   "tex": "C108",
+   "why": "family rule: green stone (not used by a converted map yet)"
+  },
+  "SP_DUDE7": {
+   "tex": "C108",
+   "why": "bodies on stone"
+  },
+  "SP_DUDE8": {
+   "tex": "C108",
+   "why": "bodies on stone"
+  },
+  "SP_FACE1": {
+   "tex": "H26",
+   "why": "tan face mosaic -> D64 tan demon face"
+  },
+  "SP_FACE2": {
+   "tex": "H28",
+   "why": "red flesh face -> D64 red/tan flesh panel"
+  },
+  "SP_HOT1": {
+   "tex": "C4",
+   "why": "red-hot bricks -> D64 red brick",
+   "pitedge_keep": true
+  },
+  "SP_ROCK1": {
+   "tex": "C17",
+   "why": "grey rubble rock -> D64 broken stone"
+  },
+  "SP_ROCK2": "H56",
+  "STARBR2": {
+   "tex": "SPACEBI",
+   "why": "tan tech"
+  },
+  "STARG1": {
+   "tex": "SPACEAW",
+   "why": "grey tech"
+  },
+  "STARG2": {
+   "tex": "SPACEAW",
+   "why": "grey tech"
+  },
+  "STARG3": {
+   "tex": "SPACEAW",
+   "why": "silver tech -> D64 vertical-ribbed light metal"
+  },
+  "STARGR1": {
+   "tex": "SPACEAW",
+   "why": "grey tech -> D64 vertical-ribbed light metal"
+  },
+  "STARGR2": {
+   "tex": "SPACEAT",
+   "why": "grey tech with panel -> D64 computer panel"
+  },
+  "STARTAN1": {
+   "tex": "SPACEAW",
+   "why": "family rule: tech (not used by a converted map yet)"
+  },
+  "STARTAN2": {
+   "tex": "SPACEBI",
+   "why": "tan tech panels -> D64 rust/tan panel"
+  },
+  "STARTAN3": {
+   "tex": "SPACEBI",
+   "why": "tan tech panels -> D64 rust/tan panel"
+  },
+  "STEP1": {
+   "tex": "C53",
+   "why": "tan riser -> D64 riveted rust riser (D64's commonest riser)"
+  },
+  "STEP2": {
+   "tex": "C53",
+   "why": "tan riser -> D64 riveted rust riser"
+  },
+  "STEP3": {
+   "tex": "SPACEAQ",
+   "why": "grey riser -> D64 tech riser"
+  },
+  "STEP4": {
+   "tex": "SPACEAQ",
+   "why": "grey metal riser -> D64 tech riser"
+  },
+  "STEP5": {
+   "tex": "C53",
+   "why": "riser -> D64 riveted rust riser"
+  },
+  "STEP6": {
+   "tex": "C53",
+   "why": "brown riser -> D64 riveted rust riser (was SPACEB plain)"
+  },
+  "STEPLAD1": {
+   "tex": "SPACEAN",
+   "why": "ladder steps -> D64 horizontal ribbed metal"
+  },
+  "STEPTOP": {
+   "tex": "SPACEAN",
+   "why": "step top"
+  },
+  "STONE": {
+   "tex": "C44",
+   "why": "grey stone blocks -> D64 grey stone blocks"
+  },
+  "STONE2": {
+   "tex": "C44",
+   "why": "grey stone blocks -> D64 grey stone blocks"
+  },
+  "STONE3": {
+   "tex": "C43",
+   "why": "dark mossy stone blocks -> D64 dark stone blocks"
+  },
+  "STONE4": {
+   "tex": "C66",
+   "why": "light grey rough stone -> D64 light concrete stone"
+  },
+  "STONE5": {
+   "tex": "C66",
+   "why": "grey cracked stone -> D64 light stone"
+  },
+  "STONE6": {
+   "tex": "C65",
+   "why": "brown cracked stone -> D64 brown rock"
+  },
+  "STONE7": {
+   "tex": "C65",
+   "why": "brown stone"
+  },
+  "STONGARG": {
+   "tex": "C56",
+   "why": "family rule: rock (not used by a converted map yet)"
+  },
+  "STONPOIS": {
+   "tex": "C56",
+   "why": "family rule: rock (not used by a converted map yet)"
+  },
+  "STUCCO": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "STUCCO1": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "STUCCO2": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "STUCCO3": {
+   "tex": "C66",
+   "why": "family rule: light stone/concrete (not used by a converted map yet)"
+  },
+  "SUPPORT2": {
+   "tex": "SPACEBE",
+   "why": "silver support column -> D64 32px metal support (was SPACECL mesh)"
+  },
+  "SUPPORT3": {
+   "tex": "SPACEBD",
+   "why": "brown riveted support -> D64 32px metal support"
+  },
+  "TANROCK2": {
+   "tex": "C65",
+   "why": "tan rock"
+  },
+  "TANROCK3": {
+   "tex": "C65",
+   "why": "tan rock"
+  },
+  "TANROCK4": {
+   "tex": "C403",
+   "why": "tan earth rock"
+  },
+  "TANROCK5": {
+   "tex": "C403",
+   "why": "tan earth rock"
+  },
+  "TANROCK7": {
+   "tex": "C65",
+   "why": "tan rock"
+  },
+  "TANROCK8": {
+   "tex": "C403",
+   "why": "tan rock"
+  },
+  "TEKBRON1": {
+   "tex": "SPACEBS",
+   "why": "bronze tech -> D64 machinery"
+  },
+  "TEKBRON2": {
+   "tex": "SPACEBS",
+   "why": "bronze tech lift side -> D64 machinery (D64 lift-side art)"
+  },
+  "TEKGREN1": {
+   "tex": "SPACECD",
+   "why": "green tech with hazard -> D64 hazard-stripe panel"
+  },
+  "TEKGREN2": {
+   "tex": "SPACEC",
+   "why": "green tech -> D64 grey-green metal"
+  },
+  "TEKGREN3": {
+   "tex": "SPACECA",
+   "why": "green tech"
+  },
+  "TEKGREN4": {
+   "tex": "SPACECA",
+   "why": "green tech -> D64 green panel"
+  },
+  "TEKGREN5": {
+   "tex": "SPACECA",
+   "why": "green tech"
+  },
+  "TEKLITE": {
+   "tex": "SPACEBO",
+   "why": "family rule: light strip (not used by a converted map yet)"
+  },
+  "TEKLITE2": {
+   "tex": "SPACEBO",
+   "why": "family rule: light strip (not used by a converted map yet)"
+  },
+  "TEKWALL1": {
+   "tex": "SPACEBQ",
+   "why": "computer circuitry -> D64 circuit panel"
+  },
+  "TEKWALL2": {
+   "tex": "SPACEAW",
+   "why": "family rule: tech (not used by a converted map yet)"
+  },
+  "TEKWALL3": {
+   "tex": "SPACEAW",
+   "why": "family rule: tech (not used by a converted map yet)"
+  },
+  "TEKWALL4": {
+   "tex": "SPACEBQ",
+   "why": "brown circuitry -> D64 circuit panel"
+  },
+  "TEKWALL5": {
+   "tex": "SPACEAW",
+   "why": "family rule: tech (not used by a converted map yet)"
+  },
+  "TEKWALL6": {
+   "tex": "SPACEBK",
+   "why": "tech wall -> D64 machine panel"
+  },
+  "WOOD1": {
+   "tex": "C86",
+   "why": "wooden panels -> D64 wooden planks"
+  },
+  "WOOD10": {
+   "tex": "C87",
+   "why": "wooden crate wall -> D64 planks"
+  },
+  "WOOD12": {
+   "tex": "C86",
+   "why": "wood"
+  },
+  "WOOD3": {
+   "tex": "C86",
+   "why": "wood"
+  },
+  "WOOD4": {
+   "tex": "C86",
+   "why": "wood"
+  },
+  "WOOD5": {
+   "tex": "C87",
+   "why": "wood"
+  },
+  "WOOD6": {
+   "tex": "C86",
+   "why": "vertical planks -> D64 planks"
+  },
+  "WOOD7": {
+   "tex": "C87",
+   "why": "wood"
+  },
+  "WOOD8": {
+   "tex": "C87",
+   "why": "vertical planks -> D64 planks"
+  },
+  "WOOD9": {
+   "tex": "C87",
+   "why": "vertical planks -> D64 planks"
+  },
+  "WOODGARG": {
+   "tex": "C86",
+   "why": "family rule: wood (not used by a converted map yet)"
+  },
+  "WOODMET1": {
+   "tex": "C102",
+   "why": "wood with iron bands -> D64 banded wood"
+  },
+  "WOODMET2": {
+   "tex": "C86",
+   "why": "family rule: wood (not used by a converted map yet)"
+  },
+  "WOODMET3": {
+   "tex": "C86",
+   "why": "family rule: wood (not used by a converted map yet)"
+  },
+  "WOODMET4": {
+   "tex": "C102B",
+   "why": "wood with iron and blood -> D64 banded wood"
+  },
+  "WOODSKUL": {
+   "tex": "C86",
+   "why": "family rule: wood (not used by a converted map yet)"
+  },
+  "WOODVERT": {
+   "tex": "C86",
+   "why": "family rule: wood (not used by a converted map yet)"
+  },
+  "ZDOORB1": "HDOR9A",
+  "ZDOORF1": "HDOR9A",
+  "ZELDOOR": "HDOR10A",
+  "ZIMMER1": {
+   "tex": "C201",
+   "why": "green moss rock -> D64 green-grey rock"
+  },
+  "ZIMMER2": {
+   "tex": "C201",
+   "why": "green moss rock -> D64 green-grey rock"
+  },
+  "ZIMMER3": {
+   "tex": "C201",
+   "why": "family rule: moss rock (not used by a converted map yet)"
+  },
+  "ZIMMER4": {
+   "tex": "C403",
+   "why": "brown moss -> D64 brown earth"
+  },
+  "ZIMMER5": {
+   "tex": "C201",
+   "why": "family rule: moss rock (not used by a converted map yet)"
+  },
+  "ZIMMER7": {
+   "tex": "C201",
+   "why": "family rule: moss rock (not used by a converted map yet)"
+  },
+  "ZIMMER8": {
+   "tex": "C201",
+   "why": "family rule: moss rock (not used by a converted map yet)"
+  },
+  "ZZWOLF1": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "ZZWOLF10": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "ZZWOLF11": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "ZZWOLF12": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "ZZWOLF13": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "ZZWOLF2": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "ZZWOLF3": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "ZZWOLF4": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "ZZWOLF5": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "ZZWOLF6": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "ZZWOLF7": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "ZZWOLF9": {
+   "tex": "C44",
+   "why": "family rule: grey stone (not used by a converted map yet)"
+  },
+  "ZZZFACE1": {
+   "tex": "C42",
+   "why": "family rule: face (not used by a converted map yet)"
+  },
+  "ZZZFACE2": {
+   "tex": "C42",
+   "why": "family rule: face (not used by a converted map yet)"
+  },
+  "ZZZFACE3": {
+   "tex": "C42",
+   "why": "family rule: face (not used by a converted map yet)"
+  },
+  "ZZZFACE4": {
+   "tex": "C42",
+   "why": "family rule: face (not used by a converted map yet)"
+  },
+  "ZZZFACE5": {
+   "tex": "C42",
+   "why": "family rule: face (not used by a converted map yet)"
+  },
+  "ZZZFACE6": {
+   "tex": "C42",
+   "why": "family rule: face (not used by a converted map yet)"
+  },
+  "ZZZFACE7": {
+   "tex": "C42",
+   "why": "family rule: face (not used by a converted map yet)"
+  },
+  "ZZZFACE8": {
+   "tex": "C42",
+   "why": "family rule: face (not used by a converted map yet)"
+  },
+  "ZZZFACE9": {
+   "tex": "C42",
+   "why": "family rule: face (not used by a converted map yet)"
+  }
+ },
+ "flats": {
+  "BLOOD1": {
+   "tex": "BLOODA",
+   "liquid": "blood",
+   "why": "blood liquid -> D64 BLOODA"
+  },
+  "BLOOD2": {
+   "tex": "BLOODA",
+   "liquid": "blood",
+   "why": "blood liquid -> D64 BLOODA"
+  },
+  "BLOOD3": {
+   "tex": "BLOODA",
+   "liquid": "blood",
+   "why": "blood liquid -> D64 BLOODA"
+  },
+  "CEIL1_1": {
+   "tex": "CASFL94",
+   "why": "wooden ceiling -> D64 wood planks"
+  },
+  "CEIL1_2": {
+   "tex": "SFLATCH",
+   "why": "light fixture -> D64 round light"
+  },
+  "CEIL1_3": {
+   "tex": "SFLATCH",
+   "why": "light fixture -> D64 round light"
+  },
+  "CEIL3_1": {
+   "tex": "SDFLTAB",
+   "why": "family rule: ceiling metal (not used by a converted map yet)"
+  },
+  "CEIL3_2": {
+   "tex": "SDFLTAB",
+   "why": "family rule: ceiling metal (not used by a converted map yet)"
+  },
+  "CEIL3_3": {
+   "tex": "HFL17",
+   "why": "plain brown -> D64 plain brown"
+  },
+  "CEIL3_4": {
+   "tex": "SDFLTAB",
+   "why": "family rule: ceiling metal (not used by a converted map yet)"
+  },
+  "CEIL3_5": {
+   "tex": "SDFLTAB",
+   "why": "grey metal ceiling -> D64 light grey metal"
+  },
+  "CEIL3_6": {
+   "tex": "SDFLTAB",
+   "why": "family rule: ceiling metal (not used by a converted map yet)"
+  },
+  "CEIL4_1": {
+   "tex": "SDFLTAB",
+   "why": "family rule: ceiling metal (not used by a converted map yet)"
+  },
+  "CEIL4_2": {
+   "tex": "CASFL9",
+   "why": "blue tiles -> D64 blue tile"
+  },
+  "CEIL4_3": {
+   "tex": "CASFL9",
+   "why": "blue tiles -> D64 blue tile"
+  },
+  "CEIL5_1": {
+   "tex": "CASF12",
+   "why": "dark grey -> D64 dark grey tiles"
+  },
+  "CEIL5_2": {
+   "tex": "CASFL56",
+   "why": "dark brown -> D64 brown"
+  },
+  "COMP01": "SFLATCB",
+  "CONS1_1": {
+   "tex": "SFLATA",
+   "why": "family rule: tech floor (not used by a converted map yet)"
+  },
+  "CONS1_5": {
+   "tex": "SFLATA",
+   "why": "family rule: tech floor (not used by a converted map yet)"
+  },
+  "CONS1_7": {
+   "tex": "SFLATA",
+   "why": "family rule: tech floor (not used by a converted map yet)"
+  },
+  "CRATOP1": {
+   "tex": "CASF80",
+   "why": "crate top -> D64 crate top"
+  },
+  "CRATOP2": {
+   "tex": "CASF80",
+   "why": "crate top -> D64 crate top"
+  },
+  "DEM1_1": {
+   "tex": "CASFL53",
+   "why": "family rule: marble (not used by a converted map yet)"
+  },
+  "DEM1_2": {
+   "tex": "CASFL53",
+   "why": "family rule: marble (not used by a converted map yet)"
+  },
+  "DEM1_3": {
+   "tex": "CASFL53",
+   "why": "family rule: marble (not used by a converted map yet)"
+  },
+  "DEM1_4": {
+   "tex": "CASFL53",
+   "why": "family rule: marble (not used by a converted map yet)"
+  },
+  "DEM1_5": {
+   "tex": "CASFL53",
+   "why": "green marble -> D64 green-grey stone tiles"
+  },
+  "DEM1_6": {
+   "tex": "CASFL53",
+   "why": "green marble -> D64 green-grey stone tiles"
+  },
+  "FLAT1": {
+   "tex": "CASFL27",
+   "why": "grey stone tiles -> D64 grey tiles"
+  },
+  "FLAT10": {
+   "tex": "SFLATA",
+   "why": "family rule: tech floor (not used by a converted map yet)"
+  },
+  "FLAT14": {
+   "tex": "CASFL9",
+   "why": "blue -> D64 blue tile"
+  },
+  "FLAT17": {
+   "tex": "SFLATAP",
+   "why": "ceiling light panel -> D64 white light square"
+  },
+  "FLAT18": {
+   "tex": "SFLATA",
+   "why": "grey -> D64 light tile"
+  },
+  "FLAT19": {
+   "tex": "SFLATAB",
+   "why": "grey -> D64 light grey"
+  },
+  "FLAT1_1": {
+   "tex": "CASFL99",
+   "why": "brown cobbles -> D64 tan cobblestone"
+  },
+  "FLAT1_2": {
+   "tex": "SFLATA",
+   "why": "family rule: tech floor (not used by a converted map yet)"
+  },
+  "FLAT1_3": {
+   "tex": "SFLATA",
+   "why": "family rule: tech floor (not used by a converted map yet)"
+  },
+  "FLAT2": {
+   "tex": "SFLATAP",
+   "why": "ceiling light panel -> D64 white light square"
+  },
+  "FLAT20": {
+   "tex": "SFLATAJ",
+   "why": "grid tiles -> D64 grid tiles"
+  },
+  "FLAT22": {
+   "tex": "SFLATCH",
+   "why": "blue round light -> D64 round light"
+  },
+  "FLAT23": {
+   "tex": "SDFLTAB",
+   "why": "brushed metal -> D64 light grey metal"
+  },
+  "FLAT3": {
+   "tex": "SFLATA",
+   "why": "family rule: tech floor (not used by a converted map yet)"
+  },
+  "FLAT4": {
+   "tex": "SFLATA",
+   "why": "family rule: tech floor (not used by a converted map yet)"
+  },
+  "FLAT5": {
+   "tex": "CASF201",
+   "why": "brown hex tiles -> D64 brown cross tiles"
+  },
+  "FLAT5_1": {
+   "tex": "CASFL94",
+   "why": "wood floor -> D64 wood planks"
+  },
+  "FLAT5_2": {
+   "tex": "CASFL96",
+   "why": "wood floor -> D64 wood planks"
+  },
+  "FLAT5_3": {
+   "tex": "HFL13",
+   "why": "dark red -> D64 reddish-brown"
+  },
+  "FLAT5_4": {
+   "tex": "SFLATA",
+   "why": "family rule: tech floor (not used by a converted map yet)"
+  },
+  "FLAT5_5": {
+   "tex": "CASFL94",
+   "why": "brown planks -> D64 wood planks"
+  },
+  "FLAT5_6": {
+   "tex": "SFLATA",
+   "why": "family rule: tech floor (not used by a converted map yet)"
+  },
+  "FLAT5_7": {
+   "tex": "CASFL3",
+   "why": "grey rocks -> D64 grey rocks"
+  },
+  "FLAT5_8": {
+   "tex": "CASFL3",
+   "why": "grey rocks -> D64 grey rocks"
+  },
+  "FLAT8": {
+   "tex": "SFLATA",
+   "why": "family rule: tech floor (not used by a converted map yet)"
+  },
+  "FLAT9": {
+   "tex": "SFLATA",
+   "why": "family rule: tech floor (not used by a converted map yet)"
+  },
+  "FLOOR0_1": {
+   "tex": "CASFL96",
+   "why": "brown wood tiles -> D64 wood"
+  },
+  "FLOOR0_2": {
+   "tex": "CASFL94",
+   "why": "brown wood tiles -> D64 wood"
+  },
+  "FLOOR0_3": {
+   "tex": "CASFL96",
+   "why": "family rule: wood (not used by a converted map yet)"
+  },
+  "FLOOR0_5": {
+   "tex": "CASFL96",
+   "why": "family rule: wood (not used by a converted map yet)"
+  },
+  "FLOOR0_6": {
+   "tex": "CASFL96",
+   "why": "family rule: wood (not used by a converted map yet)"
+  },
+  "FLOOR0_7": {
+   "tex": "CASFL96",
+   "why": "family rule: wood (not used by a converted map yet)"
+  },
+  "FLOOR1_1": {
+   "tex": "CASFL27",
+   "why": "family rule: tiles (not used by a converted map yet)"
+  },
+  "FLOOR1_6": {
+   "tex": "HFL13",
+   "why": "red -> D64 reddish-brown"
+  },
+  "FLOOR1_7": {
+   "tex": "CASFL27",
+   "why": "family rule: tiles (not used by a converted map yet)"
+  },
+  "FLOOR3_3": {
+   "tex": "CASF104",
+   "why": "green-brown dirt -> D64 olive dirt"
+  },
+  "FLOOR4_1": {
+   "tex": "CASFL8",
+   "why": "family rule: tiles (not used by a converted map yet)"
+  },
+  "FLOOR4_5": {
+   "tex": "CASFL8",
+   "why": "family rule: tiles (not used by a converted map yet)"
+  },
+  "FLOOR4_6": {
+   "tex": "CASF70",
+   "why": "brown tiles -> D64 brown"
+  },
+  "FLOOR4_8": {
+   "tex": "CASFL8",
+   "why": "grey hex tiles -> D64 grey bordered tile"
+  },
+  "FLOOR5_1": {
+   "tex": "CASFL8",
+   "why": "grey tiles -> D64 grey bordered tile"
+  },
+  "FLOOR5_2": {
+   "tex": "CASF201",
+   "why": "brown tiles -> D64 brown tiles"
+  },
+  "FLOOR5_3": {
+   "tex": "CASF201",
+   "why": "brown tiles -> D64 brown tiles"
+  },
+  "FLOOR5_4": {
+   "tex": "CASF70",
+   "why": "brown -> D64 brown"
+  },
+  "FLOOR6_1": {
+   "tex": "CASF50",
+   "why": "family rule: dark (not used by a converted map yet)"
+  },
+  "FLOOR6_2": {
+   "tex": "CASF50",
+   "why": "black gravel -> D64 dark gravel"
+  },
+  "FLOOR7_1": {
+   "tex": "CASFL55",
+   "why": "brown dirt -> D64 brown dirt"
+  },
+  "FLOOR7_2": {
+   "tex": "CASFL57",
+   "why": "green moss -> D64 olive grass"
+  },
+  "FWATER1": {
+   "tex": "WATERA",
+   "liquid": "water",
+   "why": "water liquid -> D64 WATERA"
+  },
+  "FWATER2": {
+   "tex": "WATERA",
+   "liquid": "water",
+   "why": "water liquid -> D64 WATERA"
+  },
+  "FWATER3": {
+   "tex": "WATERA",
+   "liquid": "water",
+   "why": "water liquid -> D64 WATERA"
+  },
+  "FWATER4": {
+   "tex": "WATERA",
+   "liquid": "water",
+   "why": "water liquid -> D64 WATERA"
+  },
+  "F_SKY1": {
+   "tex": "F_SKYA",
+   "sky": true,
+   "why": "sky flat"
+  },
+  "GATE1": "CTEL",
+  "GATE2": "CTEL",
+  "GATE3": "CTEL",
+  "GATE4": "CTEL",
+  "GRASS1": {
+   "tex": "CASFL57",
+   "why": "grass -> D64 olive grass"
+  },
+  "GRASS2": {
+   "tex": "CASFL58",
+   "why": "grass -> D64 grass"
+  },
+  "GRNLITE1": {
+   "tex": "SFLATCH",
+   "why": "green lights -> D64 round light"
+  },
+  "GRNROCK": {
+   "tex": "CASFL3",
+   "why": "green-grey cobbles -> D64 grey rocks"
+  },
+  "LAVA1": {
+   "tex": "BLOODA",
+   "liquid": "lava",
+   "why": "lava liquid -> D64 BLOODA"
+  },
+  "LAVA2": {
+   "tex": "BLOODA",
+   "liquid": "lava",
+   "why": "lava liquid -> D64 BLOODA"
+  },
+  "LAVA3": {
+   "tex": "BLOODA",
+   "liquid": "lava",
+   "why": "lava liquid -> D64 BLOODA"
+  },
+  "LAVA4": {
+   "tex": "BLOODA",
+   "liquid": "lava",
+   "why": "lava liquid -> D64 BLOODA"
+  },
+  "MFLR8_1": {
+   "tex": "CASFL21",
+   "why": "grey stone slabs -> D64 grey stone"
+  },
+  "MFLR8_2": {
+   "tex": "CASFL21",
+   "why": "family rule: stone (not used by a converted map yet)"
+  },
+  "MFLR8_3": {
+   "tex": "CASFL21",
+   "why": "family rule: stone (not used by a converted map yet)"
+  },
+  "MFLR8_4": {
+   "tex": "CASFL22",
+   "why": "grey stone -> D64 grey stone"
+  },
+  "NUKAGE1": {
+   "tex": "SLIMEA",
+   "liquid": "nukage",
+   "why": "nukage liquid -> D64 SLIMEA"
+  },
+  "NUKAGE2": {
+   "tex": "SLIMEA",
+   "liquid": "nukage",
+   "why": "nukage liquid -> D64 SLIMEA"
+  },
+  "NUKAGE3": {
+   "tex": "SLIMEA",
+   "liquid": "nukage",
+   "why": "nukage liquid -> D64 SLIMEA"
+  },
+  "RROCK01": {
+   "tex": "CASFL99",
+   "why": "family rule: rock floor (not used by a converted map yet)"
+  },
+  "RROCK02": {
+   "tex": "CASFL99",
+   "why": "family rule: rock floor (not used by a converted map yet)"
+  },
+  "RROCK03": {
+   "tex": "CASFL99",
+   "why": "family rule: rock floor (not used by a converted map yet)"
+  },
+  "RROCK04": {
+   "tex": "CASFL99",
+   "why": "family rule: rock floor (not used by a converted map yet)"
+  },
+  "RROCK05": {
+   "tex": "BLOODA",
+   "liquid": "lava",
+   "why": "lava liquid -> D64 BLOODA"
+  },
+  "RROCK06": {
+   "tex": "BLOODA",
+   "liquid": "lava",
+   "why": "lava liquid -> D64 BLOODA"
+  },
+  "RROCK07": {
+   "tex": "BLOODA",
+   "liquid": "lava",
+   "why": "lava liquid -> D64 BLOODA"
+  },
+  "RROCK08": {
+   "tex": "BLOODA",
+   "liquid": "lava",
+   "why": "lava liquid -> D64 BLOODA"
+  },
+  "RROCK09": {
+   "tex": "CASFL99",
+   "why": "family rule: rock floor (not used by a converted map yet)"
+  },
+  "RROCK10": {
+   "tex": "CASFL99",
+   "why": "brown cobbles -> D64 tan cobblestone"
+  },
+  "RROCK11": {
+   "tex": "CASFL99",
+   "why": "tan flagstones -> D64 tan cobblestone"
+  },
+  "RROCK12": {
+   "tex": "CASFL99",
+   "why": "family rule: rock floor (not used by a converted map yet)"
+  },
+  "RROCK13": {
+   "tex": "CASFL3",
+   "why": "dark cobbles -> D64 grey rocks"
+  },
+  "RROCK14": {
+   "tex": "CASFL56",
+   "why": "brown bricks -> D64 brown"
+  },
+  "RROCK15": {
+   "tex": "CASFL99",
+   "why": "family rule: rock floor (not used by a converted map yet)"
+  },
+  "RROCK16": {
+   "tex": "CASFL55",
+   "why": "dirt -> D64 brown dirt"
+  },
+  "RROCK17": {
+   "tex": "CASFL99",
+   "why": "family rule: rock floor (not used by a converted map yet)"
+  },
+  "RROCK18": {
+   "tex": "CASFL99",
+   "why": "family rule: rock floor (not used by a converted map yet)"
+  },
+  "RROCK19": {
+   "tex": "CASFL99",
+   "why": "family rule: rock floor (not used by a converted map yet)"
+  },
+  "RROCK20": {
+   "tex": "CASFL99",
+   "why": "family rule: rock floor (not used by a converted map yet)"
+  },
+  "SFLR6_1": {
+   "tex": "SDFLTC",
+   "why": "family rule: metal floor (not used by a converted map yet)"
+  },
+  "SFLR6_4": {
+   "tex": "HFL13",
+   "why": "red tentacles -> D64 reddish-brown"
+  },
+  "SFLR7_1": {
+   "tex": "SDFLTC",
+   "why": "family rule: metal floor (not used by a converted map yet)"
+  },
+  "SFLR7_4": {
+   "tex": "SDFLTC",
+   "why": "family rule: metal floor (not used by a converted map yet)"
+  },
+  "SLIME01": {
+   "tex": "SLUDGEA",
+   "liquid": "sludge",
+   "why": "sludge liquid -> D64 SLUDGEA"
+  },
+  "SLIME02": {
+   "tex": "SLUDGEA",
+   "liquid": "sludge",
+   "why": "sludge liquid -> D64 SLUDGEA"
+  },
+  "SLIME03": {
+   "tex": "SLUDGEA",
+   "liquid": "sludge",
+   "why": "sludge liquid -> D64 SLUDGEA"
+  },
+  "SLIME04": {
+   "tex": "SLUDGEA",
+   "liquid": "sludge",
+   "why": "sludge liquid -> D64 SLUDGEA"
+  },
+  "SLIME05": {
+   "tex": "SLUDGEA",
+   "liquid": "sludge",
+   "why": "sludge liquid -> D64 SLUDGEA"
+  },
+  "SLIME06": {
+   "tex": "SLUDGEA",
+   "liquid": "sludge",
+   "why": "sludge liquid -> D64 SLUDGEA"
+  },
+  "SLIME07": {
+   "tex": "SLUDGEA",
+   "liquid": "sludge",
+   "why": "sludge liquid -> D64 SLUDGEA"
+  },
+  "SLIME08": {
+   "tex": "SLUDGEA",
+   "liquid": "sludge",
+   "why": "sludge liquid -> D64 SLUDGEA"
+  },
+  "SLIME09": {
+   "tex": "BLOODA",
+   "liquid": "lava",
+   "why": "lava liquid -> D64 BLOODA"
+  },
+  "SLIME10": {
+   "tex": "BLOODA",
+   "liquid": "lava",
+   "why": "lava liquid -> D64 BLOODA"
+  },
+  "SLIME11": {
+   "tex": "BLOODA",
+   "liquid": "lava",
+   "why": "lava liquid -> D64 BLOODA"
+  },
+  "SLIME12": {
+   "tex": "BLOODA",
+   "liquid": "lava",
+   "why": "lava liquid -> D64 BLOODA"
+  },
+  "SLIME13": {
+   "tex": "CASFL53",
+   "why": "green brick floor -> D64 green-grey stone tiles"
+  },
+  "SLIME14": {
+   "tex": "SDFLTC",
+   "why": "grey riveted metal -> D64 bolted grey metal"
+  },
+  "SLIME15": {
+   "tex": "SFLATD",
+   "why": "grey riveted metal -> D64 riveted plate"
+  },
+  "SLIME16": {
+   "tex": "SDFLTC",
+   "why": "family rule: metal floor (not used by a converted map yet)"
+  },
+  "STEP1": {
+   "tex": "CASFL5",
+   "why": "wooden slats -> D64 dark slats"
+  },
+  "STEP2": {
+   "tex": "CASFL5",
+   "why": "wooden slats -> D64 dark slats"
+  },
+  "TLITE6_1": {
+   "tex": "SFLATAP",
+   "why": "diamond light -> D64 white light square"
+  },
+  "TLITE6_4": {
+   "tex": "SFLATAP",
+   "why": "diamond light -> D64 white light square"
+  },
+  "TLITE6_5": {
+   "tex": "SFLATCH",
+   "why": "round lights -> D64 round light"
+  },
+  "TLITE6_6": {
+   "tex": "SFLATCH",
+   "why": "round lights -> D64 round light"
+  }
+ },
+ "switches": {
+  "SW1BLUE": {
+   "switch": "SWXSCA",
+   "wall": "SPACECG"
+  },
+  "SW1BRCOM": {
+   "switch": "SWXSCA",
+   "wall": "C53"
+  },
+  "SW1BRIK": {
+   "switch": "SWXCKA",
+   "wall": "C75"
+  },
+  "SW1BRN1": {
+   "switch": "SWXCKA",
+   "wall": "C53"
+  },
+  "SW1BRN2": {
+   "switch": "SWXCA",
+   "wall": "C53"
+  },
+  "SW1BRNGN": {
+   "switch": "SWXCA",
+   "wall": "C109",
+   "why": "brown/green wall switch -> castle skull switch on mossy stone"
+  },
+  "SW1BROWN": {
+   "switch": "SWXCKA",
+   "wall": "C53"
+  },
+  "SW1CMT": {
+   "switch": "SWXSEA",
+   "wall": "SPACEAF"
+  },
+  "SW1COMM": {
+   "switch": "SWXSAA",
+   "wall": "C75"
+  },
+  "SW1COMP": {
+   "switch": "SWXSEA",
+   "wall": "SPACECI"
+  },
+  "SW1DIRT": {
+   "switch": "SWXCLA",
+   "wall": "H124"
+  },
+  "SW1EXIT": {
+   "switch": "SWXSFA",
+   "wall": "SPACEBO"
+  },
+  "SW1GARG": {
+   "switch": "SWXCKA",
+   "wall": "C46"
+  },
+  "SW1GRAY": {
+   "switch": "SWXSDA",
+   "wall": "SPACECE"
+  },
+  "SW1GRAY1": {
+   "switch": "SWXSCA",
+   "wall": "SPACECE"
+  },
+  "SW1GSTON": {
+   "switch": "SWXCLA",
+   "wall": "C108",
+   "why": "green stone switch -> green skull switch on green stone"
+  },
+  "SW1HOT": {
+   "switch": "SWXCKA",
+   "wall": "CASFL96"
+  },
+  "SW1LION": {
+   "switch": "SWXHCA",
+   "wall": "C46"
+  },
+  "SW1MARB": {
+   "switch": "SWXCKLA",
+   "wall": "H21"
+  },
+  "SW1MET2": {
+   "switch": "SWXSAA",
+   "wall": "SPACEC",
+   "why": "metal switch -> tech dial switch on grey-green metal"
+  },
+  "SW1METAL": {
+   "switch": "SWXSCA",
+   "wall": "SPACECE"
+  },
+  "SW1MOD1": {
+   "switch": "SWXSEA",
+   "wall": "C90"
+  },
+  "SW1PANEL": {
+   "switch": "SWXSEA",
+   "wall": "SPACEBI"
+  },
+  "SW1PIPE": {
+   "switch": "SWXSDA",
+   "wall": "SPACEBI"
+  },
+  "SW1ROCK": {
+   "switch": "SWXCKLA",
+   "wall": "C401",
+   "why": "rock switch -> green demon switch on rock"
+  },
+  "SW1SATYR": {
+   "switch": "SWXCKA",
+   "wall": "C108"
+  },
+  "SW1SKIN": {
+   "switch": "SWXHCA",
+   "wall": "H124"
+  },
+  "SW1SKULL": {
+   "switch": "SWXCKLA",
+   "wall": "H79"
+  },
+  "SW1SLAD": {
+   "switch": "SWXCKA",
+   "wall": "HELLAE"
+  },
+  "SW1STARG": {
+   "switch": "SWXSAA",
+   "wall": "SPACEB"
+  },
+  "SW1STON1": {
+   "switch": "SWXCLA",
+   "wall": "C75"
+  },
+  "SW1STON2": {
+   "switch": "SWXCKA",
+   "wall": "C53"
+  },
+  "SW1STON6": {
+   "switch": "SWXCA",
+   "wall": "H100"
+  },
+  "SW1STONE": {
+   "switch": "SWXCA",
+   "wall": "C53"
+  },
+  "SW1STRTN": {
+   "switch": "SWXSCA",
+   "wall": "H124"
+  },
+  "SW1TEK": {
+   "switch": "SWXSEA",
+   "wall": "SPACECD"
+  },
+  "SW1VINE": {
+   "switch": "SWXHCA",
+   "wall": "SPACEAG"
+  },
+  "SW1WDMET": {
+   "switch": "SWXSAA",
+   "wall": "H94"
+  },
+  "SW1WOOD": {
+   "switch": "SWXCA",
+   "wall": "C46",
+   "why": "wood switch -> castle skull switch on planks"
+  },
+  "SW1ZIM": {
+   "switch": "SWXHCA",
+   "wall": "C108"
+  },
+  "SW2BLUE": {
+   "switch": "SWXSCB",
+   "wall": "SPACECG"
+  },
+  "SW2BRCOM": {
+   "switch": "SWXSCB",
+   "wall": "C53"
+  },
+  "SW2BRIK": {
+   "switch": "SWXCKB",
+   "wall": "C75"
+  },
+  "SW2BRN1": {
+   "switch": "SWXCKB",
+   "wall": "C53"
+  },
+  "SW2BRN2": {
+   "switch": "SWXCB",
+   "wall": "C53"
+  },
+  "SW2BRNGN": {
+   "switch": "SWXCB",
+   "wall": "C201"
+  },
+  "SW2BROWN": {
+   "switch": "SWXCKB",
+   "wall": "C53"
+  },
+  "SW2CMT": {
+   "switch": "SWXSEB",
+   "wall": "SPACEAF"
+  },
+  "SW2COMM": {
+   "switch": "SWXSAB",
+   "wall": "C75"
+  },
+  "SW2COMP": {
+   "switch": "SWXSEB",
+   "wall": "SPACECJ"
+  },
+  "SW2DIRT": {
+   "switch": "SWXCLB",
+   "wall": "C46"
+  },
+  "SW2EXIT": {
+   "switch": "SWXSFB",
+   "wall": "SPACEBO"
+  },
+  "SW2GARG": {
+   "switch": "SWXCKB",
+   "wall": "H131"
+  },
+  "SW2GRAY": {
+   "switch": "SWXSDB",
+   "wall": "SPACECE"
+  },
+  "SW2GRAY1": {
+   "switch": "SWXSCB",
+   "wall": "SPACECE"
+  },
+  "SW2GSTON": {
+   "switch": "SWXCKLB",
+   "wall": "H131"
+  },
+  "SW2HOT": {
+   "switch": "SWXCKB",
+   "wall": "CASFL94"
+  },
+  "SW2LION": {
+   "switch": "SWXHCB",
+   "wall": "H131"
+  },
+  "SW2MARB": {
+   "switch": "SWXCKLB",
+   "wall": "H21"
+  },
+  "SW2MET2": {
+   "switch": "SWXSAB",
+   "wall": "C46"
+  },
+  "SW2METAL": {
+   "switch": "SWXSCB",
+   "wall": "SPACECE"
+  },
+  "SW2MOD1": {
+   "switch": "SWXSEB",
+   "wall": "C90"
+  },
+  "SW2PANEL": {
+   "switch": "SWXSEB",
+   "wall": "SPACEBI"
+  },
+  "SW2PIPE": {
+   "switch": "SWXSDB",
+   "wall": "SPACEBI"
+  },
+  "SW2ROCK": {
+   "switch": "SWXCB",
+   "wall": "C44B"
+  },
+  "SW2SATYR": {
+   "switch": "SWXCKB",
+   "wall": "C108"
+  },
+  "SW2SKIN": {
+   "switch": "SWXHCB",
+   "wall": "H124"
+  },
+  "SW2SKULL": {
+   "switch": "SWXCKLB",
+   "wall": "H79"
+  },
+  "SW2SLAD": {
+   "switch": "SWXCKB",
+   "wall": "HELLAE"
+  },
+  "SW2STARG": {
+   "switch": "SWXSAB",
+   "wall": "SPACEB"
+  },
+  "SW2STON1": {
+   "switch": "SWXCLB",
+   "wall": "C75"
+  },
+  "SW2STON2": {
+   "switch": "SWXCKB",
+   "wall": "C53"
+  },
+  "SW2STON6": {
+   "switch": "SWXCB",
+   "wall": "H100"
+  },
+  "SW2STONE": {
+   "switch": "SWXCB",
+   "wall": "C53"
+  },
+  "SW2STRTN": {
+   "switch": "SWXSCB",
+   "wall": "H124"
+  },
+  "SW2TEK": {
+   "switch": "SWXSEB",
+   "wall": "SPACECD"
+  },
+  "SW2VINE": {
+   "switch": "SWXHCB",
+   "wall": "SPACEAG"
+  },
+  "SW2WDMET": {
+   "switch": "SWXSAB",
+   "wall": "H94"
+  },
+  "SW2WOOD": {
+   "switch": "SWXCLB",
+   "wall": "C89"
+  },
+  "SW2ZIM": {
+   "switch": "SWXHCB",
+   "wall": "C108"
+  }
+ },
+ "patterns": [
+  {
+   "match": "^SW[12]",
+   "switch": "auto",
+   "kind": "wall",
+   "note": "PWAD switch: switch overlay + matched wall"
+  },
+  {
+   "match": "^F_SKY|^SKY",
+   "tex": "F_SKYA",
+   "kind": "flat",
+   "sky": true
+  },
+  {
+   "match": "^SKY|^F_SKY",
+   "tex": "BLANK",
+   "kind": "wall",
+   "note": "sky wall -> black"
+  },
+  {
+   "match": "NUK|SLIM|ACID|TOXIC",
+   "tex": "SLIMEA",
+   "kind": "flat",
+   "liquid": "nukage"
+  },
+  {
+   "match": "LAVA|MAGMA|FIRE",
+   "tex": "BLOODA",
+   "kind": "flat",
+   "liquid": "lava"
+  },
+  {
+   "match": "BLOOD|BLOD",
+   "tex": "BLOODA",
+   "kind": "flat",
+   "liquid": "blood"
+  },
+  {
+   "match": "WATER|WATR|FWAT|POOL",
+   "tex": "WATERA",
+   "kind": "flat",
+   "liquid": "water"
+  },
+  {
+   "match": "SLUDGE|MUD|OOZE",
+   "tex": "SLUDGEA",
+   "kind": "flat",
+   "liquid": "sludge"
+  },
+  {
+   "match": "GATE|TELE|PORT",
+   "tex": "CTEL",
+   "kind": "flat"
+  },
+  {
+   "match": "DOORTRAK|TRAK|TRACK",
+   "tex": "CTRAK0",
+   "kind": "wall"
+  },
+  {
+   "match": "DOORBLU|BLUDOOR",
+   "tex": "CBTRAKA",
+   "kind": "wall"
+  },
+  {
+   "match": "DOORRED|REDDOOR",
+   "tex": "CRTRAKA",
+   "kind": "wall"
+  },
+  {
+   "match": "DOORYEL|YELDOOR",
+   "tex": "CYTRAKA",
+   "kind": "wall"
+  },
+  {
+   "match": "DOOR|DOR\\d",
+   "tex": "SDOORA",
+   "kind": "wall"
+  },
+  {
+   "match": "EXIT",
+   "tex": "SEXIT",
+   "kind": "wall"
+  },
+  {
+   "match": "WFALL|WATERF",
+   "tex": "WFALL",
+   "kind": "wall"
+  },
+  {
+   "match": "LAVA|FIRE|MAGMA",
+   "tex": "BLOODA",
+   "kind": "wall"
+  },
+  {
+   "match": "NUK|SLIM",
+   "tex": "SLIMEA",
+   "kind": "wall"
+  },
+  {
+   "match": "COMP|PANEL|TEK|METAL|SILVER|SPACE|STAR",
+   "tex": "SPACEC",
+   "kind": "wall",
+   "fallback_theme": "tech"
+  },
+  {
+   "match": "BRICK|BRIK|STONE|ROCK|WOOD",
+   "tex": "C35",
+   "kind": "wall",
+   "fallback_theme": "castle"
+  },
+  {
+   "match": "SKIN|MARB|FLESH|GORE|HELL",
+   "tex": "H10",
+   "kind": "wall",
+   "fallback_theme": "hell"
+  }
+ ],
+ "defaults": {
+  "wall": "C35",
+  "flat": "CASFL1"
+ },
+ "role_rules": {
+  "_comment": "Context rules. pitedge: lower walls of a liquid pit, by liquid and by the theme of the wall pick (C=castle, S=tech, H=hell, HELLA=marble); values are the textures Doom 64's own maps put around that liquid (tools/mine_d64_roles.py). step_pool: Doom 64's own riser set, used when the wall pick is a narrow trim or decorative art. masked: transparent textures allowed on 2-sided middles.",
+  "themes": {
+   "rock": [
+    "C65",
+    "C67",
+    "C17",
+    "C16",
+    "C401",
+    "C403",
+    "C402",
+    "C405",
+    "C201",
+    "C76",
+    "C75"
+   ],
+   "greystone": [
+    "C44",
+    "C43",
+    "C66",
+    "C57",
+    "C55",
+    "C56",
+    "C45",
+    "C47"
+   ],
+   "greenstone": [
+    "C108",
+    "C109",
+    "C44B",
+    "C306",
+    "C308",
+    "C302",
+    "C59",
+    "C42"
+   ],
+   "liquid": [
+    "BLOODA",
+    "SLIMEA",
+    "WATERA",
+    "SLUDGEA",
+    "CASFL98",
+    "WFALL"
+   ]
+  },
+  "pitedge": {
+   "nukage": {
+    "castle": "C201",
+    "tech": "SFLATBF",
+    "hell": "H113",
+    "marble": "C201",
+    "rock": "C201",
+    "greystone": "C201",
+    "greenstone": "C201",
+    "liquid": "keep"
+   },
+   "water": {
+    "castle": "C8",
+    "tech": "C44",
+    "hell": "HELLAB",
+    "marble": "HELLAB",
+    "rock": "C8",
+    "greystone": "C44",
+    "greenstone": "keep",
+    "liquid": "keep"
+   },
+   "lava": {
+    "castle": "C10",
+    "tech": "SPACECD",
+    "hell": "C65",
+    "marble": "HELLAB",
+    "rock": "C65",
+    "greystone": "C45",
+    "greenstone": "keep",
+    "liquid": "keep"
+   },
+   "sludge": {
+    "castle": "C401",
+    "tech": "C53",
+    "hell": "H56",
+    "marble": "C401",
+    "rock": "C401",
+    "greystone": "C401",
+    "greenstone": "C401",
+    "liquid": "keep"
+   }
+  },
+  "step_pool": [
+   "C10",
+   "C53",
+   "SPACECN",
+   "SPACEAQ",
+   "SPACEAP",
+   "HELLAB",
+   "SPACEAG",
+   "CASFL94",
+   "C44",
+   "C50",
+   "C65",
+   "HELLAAA",
+   "C8",
+   "SPACEAR",
+   "HELLAH",
+   "H52",
+   "HELLAC",
+   "C37",
+   "SPACEC",
+   "C89",
+   "HELLAE",
+   "C90",
+   "C201",
+   "C401",
+   "H56",
+   "C66",
+   "C12",
+   "SFLATBF",
+   "H113"
+  ],
+  "masked": [
+   "C88",
+   "C500",
+   "C97",
+   "C98"
+  ]
+ },
+ "bd64_overrides": {
+  "_comment": "Hand fixes for Brutal Doom 64 names (applied only with data/bd64_texture_map.json).",
+  "walls": {
+   "BFALL1": {
+    "tex": "SPACEAT",
+    "why": "BD64 art under this name is a computer panel -> D64 computer panel"
+   },
+   "FIREMAG1": {
+    "tex": "SPACEAT",
+    "why": "BD64 art under this name is a computer panel -> D64 computer panel"
+   },
+   "BLODRIP1": {
+    "tex": "SPACEBO",
+    "why": "BD64 art under this name is a coloured light column -> D64 light column"
+   },
+   "DBRAIN1": {
+    "tex": "C306",
+    "why": "BD64 art under this name is demon faces -> D64 demon face"
+   },
+   "CRATE001": {
+    "tex": "CASF80",
+    "why": "stacked crates -> D64 crate box art"
+   },
+   "CRATE002": {
+    "tex": "CASF80",
+    "why": "crate -> D64 crate"
+   },
+   "CRATE003": {
+    "tex": "CASF80",
+    "why": "crate -> D64 crate"
+   },
+   "CRATE006": {
+    "tex": "CASF80",
+    "why": "crates -> D64 crate"
+   },
+   "CRATE007": {
+    "tex": "CASF80",
+    "why": "crates -> D64 crate"
+   },
+   "SW1EXIT": {
+    "tex": "SPACEAT",
+    "why": "BD64 exit switch panel -> switch overlay on a D64 computer panel"
+   },
+   "SW1METAL": {
+    "tex": "SPACEC",
+    "why": "BD64 metal switch column -> switch overlay on D64 grey-green metal"
+   },
+   "SW1GRAY1": {
+    "tex": "C44",
+    "why": "BD64 grey switch wall -> switch overlay on D64 grey stone"
+   },
+   "SW1SKIN": {
+    "tex": "H52",
+    "why": "BD64 skin switch wall -> switch overlay on D64 tan panels"
+   },
+   "TILE4507": {
+    "tex": "SDOORA",
+    "why": "X-braced metal door -> D64 tech door"
+   },
+   "TILEDCAC": {
+    "tex": "SDOORFA",
+    "why": "chevron metal door -> D64 space door"
+   },
+   "TILE55F3": {
+    "tex": "SDOORD",
+    "why": "framed metal door -> D64 framed tech door"
+   },
+   "TILE55F4": {
+    "tex": "SDOORD",
+    "why": "framed metal door -> D64 framed tech door"
+   },
+   "TILE55F5": {
+    "tex": "SDOORD",
+    "why": "framed metal door -> D64 framed tech door"
+   },
+   "TILE37CD": {
+    "tex": "CDOR3TA",
+    "why": "demon-face door -> D64 ornate castle door"
+   },
+   "TILE3B6E": {
+    "tex": "CDOR2TA",
+    "why": "ornate door -> D64 ornate castle door"
+   },
+   "TILEC571": {
+    "tex": "CBTRAKA",
+    "why": "blue key light strip -> D64 blue key track"
+   },
+   "TILE6667": {
+    "tex": "CYTRAKA",
+    "why": "yellow key light strip -> D64 yellow key track"
+   },
+   "TILED4A9": {
+    "tex": "CASL19",
+    "why": "square cross ornament -> D64 cross panel"
+   },
+   "TILEE221": {
+    "tex": "C302",
+    "why": "demon statue panel -> D64 stone demon face",
+    "door": "CDOR4BB"
+   },
+   "TILEDC62": {
+    "tex": "C2",
+    "why": "dark demon niche -> D64 dark demon face"
+   },
+   "TILEB708": {
+    "tex": "BLANK",
+    "why": "solid black -> D64 BLANK"
+   },
+   "TILEC6E3": {
+    "tex": "SEXIT",
+    "why": "EXIT sign -> D64 exit sign"
+   },
+   "PC102A": {
+    "tex": "SPACEAS",
+    "why": "grey panel with UAC screen -> D64 panel with screen"
+   },
+   "SKYBOX6B": {
+    "tex": "BLANK",
+    "why": "skybox picture: black on walls, nothing on 2-sided lines (sky shows through)",
+    "mid2": "-"
+   },
+   "SKYBOX9": {
+    "tex": "BLANK",
+    "why": "skybox picture: black on walls, nothing on 2-sided lines",
+    "mid2": "-"
+   }
+  },
+  "flats": {
+   "BLANK": {
+    "tex": "BLANK",
+    "why": "black flat -> D64 BLANK"
+   },
+   "CAUTION1": {
+    "tex": "SPACECD",
+    "why": "hazard stripes -> D64 hazard-stripe panel"
+   },
+   "FTILE2ED": {
+    "tex": "SFLATCH",
+    "why": "round metal plate with blue centre -> D64 round light plate"
+   },
+   "FTILE3BF": {
+    "tex": "SFLATCH",
+    "why": "round metal plate with blue centre -> D64 round light plate"
+   },
+   "CUSTOM56": {
+    "tex": "SFLATCH",
+    "why": "round metal plate with blue centre -> D64 round light plate"
+   },
+   "CUSTOMCI": {
+    "tex": "SLUDGEA",
+    "why": "spotted brown liquid -> D64 sludge",
+    "liquid": "sludge"
+   },
+   "FTILED81": {
+    "tex": "WATERA",
+    "why": "dark blue water -> D64 water",
+    "liquid": "water"
+   },
+   "NEW22": {
+    "tex": "CASFL21",
+    "why": "tan flagstones -> D64 grey/tan stone"
+   },
+   "NEW55": {
+    "tex": "SDFLTC",
+    "why": "studded plate -> D64 bolted plate"
+   },
+   "NEW57": {
+    "tex": "CASFL57",
+    "why": "dark olive -> D64 olive grass"
+   },
+   "NEW61": {
+    "tex": "SFLATC",
+    "why": "dark riveted plate -> D64 riveted plate"
+   },
+   "NEW72": {
+    "tex": "CASFL58",
+    "why": "green -> D64 grass"
+   },
+   "NEW84": {
+    "tex": "CASF203",
+    "why": "dark X pattern -> D64 X tile"
+   },
+   "SPECIAL3": {
+    "tex": "CASFL53",
+    "why": "dark green diagonal tiles -> D64 green-grey tiles"
+   },
+   "SPECIAL5": {
+    "tex": "CASF203",
+    "why": "dark X tile -> D64 X tile"
+   },
+   "SPECIALI": {
+    "tex": "SFLATDC",
+    "why": "gold hex tiles -> D64 orange hex"
+   },
+   "SPECIALJ": {
+    "tex": "CASFL56",
+    "why": "dark brown -> D64 brown"
+   }
+  }
+ }
+}

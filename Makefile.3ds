@@ -1,0 +1,116 @@
+# Nintendo 3DS build (devkitARM + libctru + citro3d), modelled on the host build (Makefile.host).
+#   scripts/build_3ds.ps1   (runs this with devkitPro's make, then packages)
+# Outputs: build/3ds/d64mp.elf, .3dsx, .smdh
+MAKEFLAGS += --no-builtin-rules
+.SUFFIXES:
+DEVKITPRO ?= /opt/devkitpro
+DEVKITARM ?= $(DEVKITPRO)/devkitARM
+PREFIX  := $(DEVKITARM)/bin/arm-none-eabi-
+CC      := $(PREFIX)gcc
+TOOLS   := $(DEVKITPRO)/tools/bin
+CTRU    := $(DEVKITPRO)/libctru
+
+BUILD   := build/3ds
+GAMESRC := $(BUILD)/gamesrc
+ELF     := $(BUILD)/d64mp.elf
+NAME    := Doom 64 Multiplayer
+DESC    := Doom 64 (3DS)
+AUTHOR  := DOOM64-RE + multiplayer mod
+ICON    ?= packaging/icon.png
+ROMFS   ?=
+
+BUILD_ID := $(shell git describe --always --dirty 2>/dev/null)-$(shell git -C game rev-parse --short HEAD 2>/dev/null)
+
+GAME_SRC  := $(filter-out \#%,$(shell sed -e 's/\#.*//' game_sources.txt))
+PLAT_SRC  := platform/common/i_platform.c platform/common/x_ultra.c platform/common/x_pak.c \
+             platform/common/gbi_interp.c platform/common/gbi_tex.c platform/common/synth.c \
+             platform/common/x_wess_swap.c platform/common/x_input_script.c platform/common/x_touch.c platform/common/x_reset.c platform/common/x_savegame.c platform/common/x_hashlog.c \
+             platform/net/net_lockstep.c platform/net/net_game.c \
+             platform/ctr/c_main.c platform/ctr/c_gfx.c platform/ctr/c_bottom.c platform/ctr/c_input.c platform/ctr/c_audio.c platform/ctr/net_uds.c platform/ctr/c_netlog.c platform/ctr/c_lobby.c platform/ctr/c_trace.c platform/ctr/c_selfcheck.c
+
+# DEVTOOLS=1: diagnostics (SHOT/REC touch buttons, L+R capture combos, a network log server on port 5064,
+# periodic statistics in the log) plus TESTHOOKS. TESTHOOKS=1: the SD-card test files (input.txt, shots.txt, ...).
+# Release builds (both 0, the default) have neither. scripts/build_3ds.ps1 cleans when the variant changes.
+DEVTOOLS  ?= 0
+TESTHOOKS ?= 0
+VARIANT_FLAGS := $(if $(filter 1,$(DEVTOOLS)),-DDEVTOOLS -DTESTHOOKS,$(if $(filter 1,$(TESTHOOKS)),-DTESTHOOKS))
+
+ARCH    := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
+COMMON  := $(ARCH) -O2 -g -mword-relocations -ffunction-sections -funsigned-char -fno-strict-aliasing -fwrapv \
+           -mno-unaligned-access -D__3DS__ -DPLATFORM_3DS -DF3DEX_GBI -DR_INTERP -DMENU_TOUCH -DMENU_NETLOBBY -DPAD_FIXEDLAYOUT -DSAVEGAMES -DWIDEVIEW -DSTEREO3D -DUSB_DEBUG -DMEM_HEAP_SIZE=0x800000 $(VARIANT_FLAGS) \
+           -Iplatform/compat -Iplatform/compat/PR -include platform_prefix.h
+GAME_FLAGS := $(COMMON) -fno-short-enums $(if $(TRACE),-finstrument-functions) -DosGetTime=n64_osGetTime -std=gnu89 -fcommon -w -D_LANGUAGE_C -DHOST_LITTLE_ENDIAN \
+              -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types
+PLAT_FLAGS := $(COMMON) -std=gnu99 -fcommon -Wall -Wno-unused-function -Wno-unused-variable -Wno-pointer-to-int-cast \
+              -Wno-int-to-pointer-cast -Wno-misleading-indentation -DBUILD_ID='"$(BUILD_ID)"' \
+              -iquote $(GAMESRC)/doom64 -I$(CTRU)/include -I$(BUILD)/shaders
+LDFLAGS := -specs=3dsx.specs -g $(ARCH) -Wl,--no-enum-size-warning -Wl,-Map,$(BUILD)/d64mp.map -L$(CTRU)/lib
+LIBS    := -lcitro3d -lctru -lm
+
+GAME_OBJ := $(addprefix $(BUILD)/game/,$(GAME_SRC:.c=.o))
+PLAT_OBJ := $(addprefix $(BUILD)/,$(PLAT_SRC:.c=.o))
+SHADER_O := $(BUILD)/shaders/gbi_shbin.o
+
+all: $(BUILD)/d64mp.3dsx
+
+$(BUILD)/game/wessarc.o: EXTRA := -D'asm(...)=' -DCalcPartsPerInt=CalcPartsPerInt_mips
+$(BUILD)/game/decodes.o: EXTRA := -DDecodeD64=DecodeD64_impl -DDecodeJaguar=DecodeJaguar_impl
+$(BUILD)/game/st_main.o: EXTRA := -DGAME_VA_PTR
+
+$(GAMESRC)/stamp: $(wildcard game/doom64/*.c game/doom64/*.h patches/*.patch) scripts/prepare_game_src.sh
+	sh scripts/prepare_game_src.sh "$(CURDIR)" "$(CURDIR)/$(GAMESRC)"
+
+$(addprefix $(GAMESRC)/doom64/,$(GAME_SRC)): $(GAMESRC)/stamp ;
+
+$(GAME_OBJ): $(BUILD)/game/%.o: $(GAMESRC)/doom64/%.c Makefile.3ds
+	@mkdir -p $(dir $@)
+	$(CC) $(GAME_FLAGS) $(EXTRA) -MMD -MP -c -o $@ $<
+
+$(PLAT_OBJ): $(BUILD)/%.o: %.c Makefile.3ds $(SHADER_O)
+	@mkdir -p $(dir $@)
+	$(CC) $(PLAT_FLAGS) $(ENUMS) -MMD -MP -c -o $@ $<
+
+$(PLAT_OBJ): $(GAMESRC)/stamp
+
+# Enums as on N64 and PC (int-sized): ARM EABI's default packs them into the smallest type, which changed gameplay
+# (boolean is an enum: boolean = flags & MF_DROPPED truncated to 0; a direction loop counting below 0 wrapped to
+# 255). The game and every platform file that shares its structs use int enums; the files that include libctru
+# keep the system default (they share no enum-typed structs with the game).
+CTRU_PLAT := platform/ctr/c_main.c platform/ctr/c_gfx.c platform/ctr/c_audio.c platform/ctr/c_netlog.c              platform/ctr/c_trace.c platform/ctr/net_uds.c
+NOCTRU_OBJ := $(addprefix $(BUILD)/,$(patsubst %.c,%.o,$(filter-out $(CTRU_PLAT),$(PLAT_SRC))))
+$(NOCTRU_OBJ): ENUMS := -fno-short-enums
+
+# PICA shader: picasso -> .shbin -> object + header (gbi_shbin, gbi_shbin_size)
+$(BUILD)/shaders/gbi.shbin: shaders/gbi.v.pica
+	@mkdir -p $(dir $@)
+	$(TOOLS)/picasso -o $@ $<
+
+$(SHADER_O): $(BUILD)/shaders/gbi.shbin
+	cd $(BUILD)/shaders && $(TOOLS)/bin2s -a 4 -H gbi_shbin.h gbi.shbin > gbi_shbin.s
+	$(CC) $(ARCH) -c -o $@ $(BUILD)/shaders/gbi_shbin.s
+
+# All game objects as one, with its data and zeroed data in sections of their own (gdata, gbss), so
+# platform/common/x_reset.c can put the game back to its start-up state (a network game started from the menu).
+$(BUILD)/game_all.o: $(GAME_OBJ)
+	$(PREFIX)ld -r -d -o $(BUILD)/game_all_r.o $(GAME_OBJ)
+	$(PREFIX)objcopy --rename-section .data=gdata --rename-section .bss=gbss $(BUILD)/game_all_r.o $@
+
+$(ELF): $(BUILD)/game_all.o $(PLAT_OBJ) $(SHADER_O)
+	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
+
+$(BUILD)/d64mp.smdh: $(ICON) Makefile.3ds
+	$(TOOLS)/smdhtool --create "$(NAME)" "$(DESC)" "$(AUTHOR)" $(ICON) $@
+
+$(BUILD)/d64mp.3dsx: $(ELF) $(BUILD)/d64mp.smdh
+	$(TOOLS)/3dsxtool $(ELF) $@ --smdh=$(BUILD)/d64mp.smdh $(if $(ROMFS),--romfs=$(ROMFS))
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean
+-include $(GAME_OBJ:.o=.d) $(PLAT_OBJ:.o=.d)
+
+# the build id is compiled in and sent in the net handshake: rebuild what uses it whenever it changes
+BUILD_ID_FILE := $(BUILD)/build_id.txt
+$(shell mkdir -p $(BUILD); test "$$(cat $(BUILD_ID_FILE) 2>/dev/null)" = "$(BUILD_ID)" || echo "$(BUILD_ID)" > $(BUILD_ID_FILE))
+$(filter %/c_main.o %/net_game.o,$(PLAT_OBJ)): $(BUILD_ID_FILE)

@@ -1,0 +1,66 @@
+{
+  "_comment": "Brutal Doom 64 deathmatch maps (bd64mapsV2.pk3, a PWAD) -> Doom 64 MAP60..MAP68. Found automatically inside a user-supplied BD64 install directory. Credit: Brutal Doom 64 by Sergeant Mark IV (maps based on Doom 64 Absolution / GZDoom 64).",
+  "id": "bd64",
+  "episode": "Brutal Doom 64 DM",
+  "flags": "dm",
+  "credit": "Brutal Doom 64 deathmatch maps (Sergeant Mark IV; based on Doom 64 Absolution by Kaiser and GZDoom 64 by Nightshade)",
+  "source_kind": "bd64",
+  "first_map": 60,
+  "maps": [
+    "64DM1",
+    "64DM2",
+    "64DM3",
+    "64DM4",
+    "64DM5",
+    "64DM6",
+    "64DM7",
+    "64DM11",
+    "64DM25"
+  ],
+  "music_pool": [
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112
+  ],
+  "music_stride": 7,
+  "music_offset": 11,
+  "sky_pool": [
+    1,
+    6,
+    3,
+    10,
+    4,
+    11,
+    2,
+    5,
+    9
+  ],
+  "sky_stride": 1,
+  "overrides": {
+    "64DM11": {
+      "name": "The Terraformer DM",
+      "_why": "no MAPINFO entry; its SCRIPTS lump says '//MAP 02 - The Terraformer'"
+    },
+    "64DM25": {
+      "name": "Tech Center DM",
+      "_why": "no MAPINFO entry; its SCRIPTS lump says '//MAP 05 - Tech Center'"
+    }
+  }
+}

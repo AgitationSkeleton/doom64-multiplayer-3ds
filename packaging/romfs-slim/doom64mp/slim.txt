@@ -1,0 +1,2 @@
+This package carries no game data. Put DOOM64.WAD, DOOM64.WMD, DOOM64.WSD and DOOM64.WDD (made from your own ROM with
+scripts\make_data.ps1) in sdmc:/3ds/doom64mp/data/.

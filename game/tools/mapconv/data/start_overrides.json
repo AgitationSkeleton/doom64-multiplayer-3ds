@@ -1,0 +1,15 @@
+{
+ "_comment": "Per-map hand fixes for the multiplayer start placer (mapconv/starts.py). Keys are output lump names (MAP01..MAP68). Fields: add: [{type, x, y, angle}] placed first; skip_auto: true disables automatic placement for that map; dm_count: override the deathmatch start target.",
+ "MAP00_example": {
+  "add": [
+   {
+    "type": 11,
+    "x": 0,
+    "y": 0,
+    "angle": 90
+   }
+  ],
+  "skip_auto": false,
+  "dm_count": 6
+ }
+}

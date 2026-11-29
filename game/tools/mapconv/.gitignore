@@ -1,0 +1,6 @@
+# ROM-derived data (extracted DOOM64.WAD, texture lists dumped from it)
+romdata/
+# Converter outputs (contain converted third-party map data; regenerate with `python mapconv.py`)
+out/
+__pycache__/
+*.pyc

@@ -1,0 +1,12 @@
+# Game files compiled from game/doom64/.
+# Not compiled: i_main.c audio.c cfb.c graph.c gcc_compat.c (N64-only; replaced by platform/common).
+# Special flags: wessarc.c (MIPS asm in CalcPartsPerInt), decodes.c (decoders renamed, wrapped for byte order).
+asci.c doominfo.c sprinfo.c m_bbox.c am_main.c doomlib.c vsprintf.c c_convert.c
+d_main.c f_main.c g_game.c in_main.c m_fixed.c m_main.c m_password.c p_base.c p_misc.c
+p_telept.c p_ceilng.c p_change.c p_doors.c p_enemy.c p_floor.c p_inter.c p_lights.c p_map.c
+p_slide.c p_shoot.c p_maputl.c p_mobj.c p_move.c p_plats.c p_pspr.c p_setup.c p_sight.c p_spec.c
+p_macros.c p_switch.c p_tick.c p_user.c r_data.c r_main.c r_phase1.c r_phase2.c r_phase3.c
+s_sound.c st_main.c d_screens.c w_wad.c z_zone.c decodes.c tables.c wessshell.c
+wesstwek.c wessapi.c wessapic.c wessapim.c wessapip.c wessapit.c wesshand.c wesstrak.c
+wessedit.c wessarc.c funqueue.c wessfade.c wessseq.c n64cmd.c seqload.c seqloadl.c seqloadr.c
+audio_heap.c mem_heap.c mp_main.c m_multi.c b_bot.c p_dmfix.c mp_mutator.c mp_ctf.c d_attract.c i_settings.c m_lobby.c p_saveg.c m_saveg.c

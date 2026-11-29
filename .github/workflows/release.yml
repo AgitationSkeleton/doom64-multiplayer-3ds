@@ -1,0 +1,80 @@
+# Publish a release when a version tag (v1.2.3, or v1.2.3-beta.1 for a pre-release) is pushed.
+#
+# The engine (tools/builder/engine/) is built locally with devkitPro and committed for each release; its manifest
+# names the source commit, and `release.py check` fails if the code changed since then. No secrets other than the
+# automatic GITHUB_TOKEN. No game data is ever built, downloaded or attached: the builder makes it from the user's ROM.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # release.py check compares the code against the engine's source commit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pre-release checks
+        run: python scripts/release.py check --tag "$GITHUB_REF_NAME"
+      - name: Builder smoke test (no ROM needed)
+        run: |
+          python tools/builder/build3ds.py --version
+          python -c "import sys; sys.path.insert(0, 'tools/builder'); import build3ds; build3ds.load_engine(); build3ds.n64patch.load_limewar_pack()"
+      - name: Package the builder zip
+        run: python scripts/package_builder.py --dist dist
+      - name: Release notes from CHANGELOG.md
+        run: python scripts/release.py notes "$GITHUB_REF_NAME" > dist/RELEASE_NOTES.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: dist/
+
+  exe:
+    needs: package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the one-file Windows builder
+        run: |
+          python -m pip install "pyinstaller==6.11.1"
+          python tools/builder/build_exe.py --dist dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: dist/*.exe
+          if-no-files-found: error
+
+  publish:
+    needs: [package, exe]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write             # create the release; nothing else
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -l dist
+          pre=""
+          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" $pre \
+            --title "Doom 64 Multiplayer for 3DS $GITHUB_REF_NAME" \
+            --notes-file dist/RELEASE_NOTES.md \
+            --verify-tag \
+            dist/*.zip dist/*.exe

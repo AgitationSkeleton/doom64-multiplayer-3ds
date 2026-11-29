@@ -1,0 +1,27 @@
+# Cheap checks on every push and pull request: Python syntax, the builder's self-test without a ROM, and no
+# forbidden files (ROMs, game data, personal paths). No secrets; read-only token.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04     # still has Python 3.8 builds for setup-python
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"   # the oldest Python the builder supports
+      - run: python -m compileall -q tools scripts game/tools
+      - run: python scripts/release.py check --no-engine
+      - run: python tools/builder/build3ds.py --version
+      - name: Engine files load and match their manifest
+        run: python -c "import sys; sys.path.insert(0, 'tools/builder'); import build3ds; m, x, c = build3ds.load_engine(); print('engine', m['build'])"

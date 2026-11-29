@@ -1,0 +1,129 @@
+# Modern-GCC build of DOOM64-RE (no IRIX SDK / Windows XP needed).
+# Usage (msys2 / Git Bash):  make -f Makefile.gcc -j8
+#   SDK=<path to N64 SDK 'ultra' dir with usr/include, usr/lib>   TOOLCHAIN=<mips64-elf bin dir>
+# Needs Data/DOOM64.{WAD,WMD,WSD,WDD} and Data/boot6102.bin (tools/romtools/d64rom.py extract ROM Data).
+
+# make DEBUG_USB=1: log over the flashcart USB port to UNFLoader (-d)
+ifeq ($(DEBUG_USB),1)
+EXTRA_C    += i_debuglog.c ed_usb.c
+EXTRA_DEFS += -DUSB_DEBUG
+endif
+
+# make WESSLIB=1: link the original compiled WESS audio library (WESSLIB.o) instead of the rebuilt C code
+ifeq ($(WESSLIB),1)
+EXTRA_DEFS += -DNOUSEWESSCODE
+WESSOBJ    := WESSLIB.o
+endif
+
+TOOLCHAIN ?= ../toolchain/mips64/bin
+SDK       ?= ../../../sources/n64sdk/ultra
+PY        ?= python
+BUILD     ?= build
+ROM       := $(BUILD)/doom64.z64
+ELF       := $(BUILD)/doom64.elf
+
+CC      := $(TOOLCHAIN)/mips64-elf-gcc
+LD      := $(TOOLCHAIN)/mips64-elf-ld
+OBJCOPY := $(TOOLCHAIN)/mips64-elf-objcopy
+CPP     := $(TOOLCHAIN)/mips64-elf-cpp
+
+ARCH    := -mabi=32 -march=vr4300 -mtune=vr4300 -mfix4300 -mno-abicalls -fno-pic -G0 -mhard-float -mno-check-zero-division
+DEFS    := -DMODERN_BUILD -D_FINALROM -DNDEBUG -DF3DEX_GBI -D_LANGUAGE_C -D_MIPS_SZLONG=32 -D_MIPS_SZINT=32 -D_ULTRA64 $(EXTRA_DEFS)
+INCS    := -I. -I$(SDK)/usr/include/PR -I$(SDK)/usr/include
+OPT     ?= -O2
+WARN    := -w
+CFLAGS  := $(ARCH) $(OPT) $(DEFS) $(INCS) $(WARN) -ffreestanding -fcommon -funsigned-char -fwrapv -fno-strict-aliasing \
+           -fno-builtin-memset -fno-builtin-memcpy -fno-tree-loop-distribute-patterns -fno-zero-initialized-in-bss -std=gnu89 \
+           -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types
+ASFLAGS := $(ARCH) -D_LANGUAGE_ASSEMBLY -D_MIPS_SIM=1 -D_FINALROM -DF3DEX_GBI $(INCS)
+
+CODEFILES := graph.c asci.c doominfo.c sprinfo.c m_bbox.c am_main.c doomlib.c vsprintf.c c_convert.c \
+  d_main.c f_main.c g_game.c in_main.c m_fixed.c i_main.c m_main.c m_password.c p_base.c p_misc.c \
+  p_telept.c p_ceilng.c p_change.c p_doors.c p_enemy.c p_floor.c p_inter.c p_lights.c p_map.c \
+  p_slide.c p_shoot.c p_maputl.c p_mobj.c p_move.c p_plats.c p_pspr.c p_setup.c p_sight.c p_spec.c \
+  p_macros.c p_switch.c p_tick.c p_user.c r_data.c r_main.c r_phase1.c r_phase2.c r_phase3.c \
+  s_sound.c st_main.c d_screens.c d_attract.c w_wad.c z_zone.c decodes.c tables.c audio.c wessshell.c \
+  wesstwek.c wessapi.c wessapic.c wessapim.c wessapip.c wessapit.c wesshand.c wesstrak.c \
+  wessedit.c wessarc.c funqueue.c wessfade.c wessseq.c n64cmd.c seqload.c seqloadl.c seqloadr.c \
+  audio_heap.c cfb.c gcc_compat.c mp_main.c m_multi.c b_bot.c i_settings.c p_dmfix.c mp_mutator.c mp_ctf.c $(EXTRA_C)
+ifeq ($(WESSLIB),1)
+ASMFILES  :=
+else
+ASMFILES  := wessint_s.s
+endif
+
+# RSP microcode: F3DEX/L3DEX 1.23 + aspMain + rspboot, extracted from the N64 SDK objects.
+# (Doom 64's own ROM has F3DEX 1.00, which does not match the SDK 5.0 GBI the code is compiled against.)
+UCODE_DIR ?= $(BUILD)/ucode
+SDKPR := $(SDK)/usr/lib/PR
+UCODE_BLOBS := $(addprefix $(UCODE_DIR)/,rspboot.text f3dex.text l3dex.text aspmain.text f3dex.data l3dex.data aspmain.data)
+
+OBJS := $(addprefix $(BUILD)/,$(CODEFILES:.c=.o) $(ASMFILES:.s=.o)) \
+        $(BUILD)/asm/entry.o $(BUILD)/asm/rom_header.o $(BUILD)/asm/ucode.o $(BUILD)/boot6102.o \
+        $(BUILD)/DOOM64.WAD.o $(BUILD)/DOOM64.WMD.o $(BUILD)/DOOM64.WSD.o $(BUILD)/DOOM64.WDD.o
+LIBGCC := $(shell $(CC) -mabi=32 -print-libgcc-file-name)
+LIBC   := $(dir $(shell $(CC) -mabi=32 -print-file-name=libc.a))
+
+all: $(ROM)
+
+$(BUILD)/%.o: %.c Makefile.gcc
+	@mkdir -p $(dir $@)
+	$(CC) -c $(CFLAGS) -MMD -MP -o $@ $<
+
+$(BUILD)/%.o: %.s Makefile.gcc
+	@mkdir -p $(dir $@)
+	$(CC) -c $(ASFLAGS) -x assembler-with-cpp -o $@ $<
+
+$(BUILD)/ucode/rspboot.text: $(SDKPR)/rspboot.o
+	@mkdir -p $(dir $@)
+	$(OBJCOPY) -O binary -j .text $< $@
+$(BUILD)/ucode/f3dex.%: $(SDKPR)/gspF3DEX.NoN.fifo.o
+	@mkdir -p $(dir $@)
+	$(OBJCOPY) -O binary -j .$* $< $@
+$(BUILD)/ucode/l3dex.%: $(SDKPR)/gspL3DEX.fifo.o
+	@mkdir -p $(dir $@)
+	$(OBJCOPY) -O binary -j .$* $< $@
+$(BUILD)/ucode/aspmain.%: $(SDKPR)/aspMain.o
+	@mkdir -p $(dir $@)
+	$(OBJCOPY) -O binary -j .$* $< $@
+
+$(BUILD)/asm/ucode.o: asm/ucode.s $(UCODE_BLOBS) Makefile.gcc
+	@mkdir -p $(dir $@)
+	$(CC) -c $(ASFLAGS) -x assembler-with-cpp -DUCODE_DIR=$(UCODE_DIR) -o $@ $<
+
+# The WAD goes through tools/romtools/wadpatch.py first (adds PALPLAY3, the blue player-4 palette; a no-op when
+# the WAD already has it), as the release patcher does. Without it player 4 silently fell back to aqua.
+# objcopy runs from $(BUILD) on Data/DOOM64.WAD so the _binary_Data_DOOM64_WAD_* symbols keep their names.
+$(BUILD)/Data/DOOM64.WAD: Data/DOOM64.WAD ../tools/romtools/wadpatch.py
+	@mkdir -p $(dir $@)
+	python ../tools/romtools/wadpatch.py $< $@
+
+$(BUILD)/DOOM64.WAD.o: $(BUILD)/Data/DOOM64.WAD
+	cd $(BUILD) && $(abspath $(OBJCOPY)) -I binary -O elf32-bigmips -B mips Data/DOOM64.WAD $(abspath $@)
+
+$(BUILD)/DOOM64.%.o: Data/DOOM64.%
+	@mkdir -p $(BUILD)
+	$(OBJCOPY) -I binary -O elf32-bigmips -B mips $< $@
+
+$(BUILD)/boot6102.o: Data/boot6102.bin
+	@mkdir -p $(BUILD)
+	$(OBJCOPY) -I binary -O elf32-bigmips -B mips $< $@
+
+$(BUILD)/doom64.ld: doom64.ld
+	@mkdir -p $(BUILD)
+	$(CPP) -P -undef -o $@ $<
+
+$(ELF): $(OBJS) $(BUILD)/doom64.ld
+	$(LD) -T $(BUILD)/doom64.ld -Map $(BUILD)/doom64.map --no-warn-mismatch -o $@ $(OBJS) $(WESSOBJ) \
+	    $(SDK)/usr/lib/libgultra_rom.a $(LIBGCC)
+
+$(ROM): $(ELF)
+	$(OBJCOPY) -O binary --gap-fill=0xFF $< $@
+	$(PY) ../tools/romtools/n64crc.py $@ 16
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all clean
+
+-include $(OBJS:.o=.d)

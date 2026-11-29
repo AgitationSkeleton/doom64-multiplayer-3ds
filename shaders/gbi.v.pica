@@ -1,0 +1,39 @@
+; gbi.v.pica - vertex shader for the GBI interpreter's output (platform/ctr/c_gfx.c).
+; The interpreter has already transformed, clipped and lit everything on the CPU (gbi_interp.c): positions arrive in
+; N64 frame clip space. This shader only maps that frame onto the rotated 3DS render target (xform), scales texture
+; coordinates for power-of-two padding (texscale), and passes the colour through (alpha = shade alpha or fog factor);
+; colour arrives as 4 unsigned bytes.
+; Stereoscopic 3D: each eye shifts clip x by e * max(a*w + b, c*w) (stereo = a, b, c, e), before xform. With b = -a*zc
+; and c = 0 that is an off-axis projection converging at depth zc (w is the view depth in map units), never in front
+; of the screen; with b = 0 and c = a it is a fixed parallax (a*w on screen-space draws, where w = 1). All 0: none.
+
+.fvec xform[4]
+.fvec texscale
+.fvec stereo
+.constf k255(0.00392156862, 0.00392156862, 0.00392156862, 0.00392156862)
+
+.out outpos position
+.out outtc0 texcoord0
+.out outclr color
+
+.alias inpos v0
+.alias intex v1
+.alias inclr v2
+
+.proc main
+	mov r0, inpos
+	mul r2, stereo.xxxx, r0.wwww
+	add r2, stereo.yyyy, r2
+	mul r3, stereo.zzzz, r0.wwww
+	max r2, r2, r3
+	mul r2, stereo.wwww, r2
+	add r0.x, r0.x, r2.x
+	dp4 outpos.x, xform[0], r0
+	dp4 outpos.y, xform[1], r0
+	dp4 outpos.z, xform[2], r0
+	dp4 outpos.w, xform[3], r0
+	mov r1, intex
+	mul outtc0, texscale, r1
+	mul outclr, k255, inclr
+	end
+.end
