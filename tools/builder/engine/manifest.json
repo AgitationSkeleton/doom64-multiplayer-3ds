@@ -1,0 +1,10 @@
+{
+  "build": "1191d92-1191d92",
+  "variant": "release",
+  "source": "1191d92bde8d4e7467d734110424857cecc41212",
+  "dirty": false,
+  "sha256": {
+    "engine.3dsx": "e3a730204658ece36dec521bafae782674108e7ad0fe9d77bb7821ecdc461cfe",
+    "engine.cia": "a7b6083cbbbf7a6a9fcac8c5cf53ad123ebfa06a3a84bf8db56ac023ab8a9e70"
+  }
+}
