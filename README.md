@@ -12,8 +12,8 @@ No Doom 64 data is included: a small builder makes the game from **your own Doom
 
 | | |
 |---|---|
-| ![Bot Match](docs/screenshots/01-botmatch.png) | ![Bot Match](docs/screenshots/02-botmatch.png) |
-| *Bot Match against three bots on Outpost Omega (Doom 64's Secret Levels): the game on top, the automap on the touch screen* | *The same match, a moment later* |
+| ![Bot Match on LIMEWAR's Dwayne Go](docs/screenshots/01-botmatch.png) | ![Bot Match on LIMEWAR's Slime Time](docs/screenshots/02-botmatch.png) |
+| *Bot Match on LIMEWAR's Dwayne Go: a rocket at close range, the kill message in the players' colours; the automap on the touch screen* | *Slime Time, against three bots* |
 | ![Main menu](docs/screenshots/03-main-menu.png) | ![Bot Match setup](docs/screenshots/04-botmatch-menu.png) |
 | *The main menu is on the touch screen* | *Bot Match setup* |
 
