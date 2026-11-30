@@ -1163,6 +1163,10 @@ void I_WIPE_FadeOutScreen(void); // 80006D34
 #define G_CC_D64COMB18 COMBINED, 0, PRIMITIVE, ENVIRONMENT, 0, 0, 0, COMBINED
 
 #define G_CC_D64COMB19 1, 0, TEXEL0, PRIMITIVE, 0, 0, 0, PRIMITIVE
+/* [MP] an invulnerable player seen by others: the sprite's colours inverted ((1 - texel) * shade), alpha as
+   COMB07/08 (r_phase3.c R_RenderThings) */
+#define G_CC_D64INV1 1, TEXEL0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0
+#define G_CC_D64INV2 0, 0, 0, COMBINED, 0, 0, 0, COMBINED
 
 /* DOOM 64 CUSTOM RENDER MODES */
 #define	RM_XLU_SURF_CLAMP(clk)					\
@@ -1364,6 +1368,12 @@ Swap Values
    network lockstep). Taps act on the tic the word appears; slides act on every tic while held. */
 #define PAD_TOUCH       0x00800000
 
+/* [ports] a direct weapon-group request (PAD_FIXEDLAYOUT ports' D-pad or Circle Pad groups), in the other unused bit:
+   the group is in PAD_A (2) and PAD_B (1), which are only previous/next weapon, so they are not presses on that tic.
+   It is a pad word like any other, so it travels in the network lockstep; P_PlayerThink acts on its rising edge. */
+#define PAD_WEAPONSEL   0x00400000
+#define PAD_WEAPONGROUP(b)  ((((b) & PAD_A) ? 2 : 0) | (((b) & PAD_B) ? 1 : 0))
+
 #define TA_ACTIVATE     1   /* tap: as A */
 #define TA_LEFT         2   /* tap: one step left/previous */
 #define TA_RIGHT        3   /* tap: one step right/next */
@@ -1408,10 +1418,15 @@ extern boolean am_maponly;
 int I_WideView(void);
 void I_WideViewToggle(void);
 #endif
-extern fixed_t r_viewxscale;
 /* a tagged no-op in the display list: the platform's interpreter draws the 3D view between WIDE1 and WIDE0 at 5:3 */
 #define R_WIDEMARK(on) { GFX1->words.w0 = (u32)G_NOOP << 24; GFX1->words.w1 = (on) ? 0x57494431 : 0x57494430; GFX1++; }
 void M_MPScoreboard(void);
+/* [3DS] Display > Blood: red or green (as Doom 64 EX offers); rendering only, kept by the platform */
+int  I_GreenBlood(void);
+void I_GreenBloodToggle(void);
+#else
+#define M_TOUCHRECT(i, x0, y0, x1, y1, k)
+#endif
 /* [3DS] stereoscopic 3D (STEREO3D ports): a tagged no-op telling the platform's interpreter the depth layer of what
    follows: the world (per-vertex depth), the sky (at infinity), the weapon, a backdrop picture behind the text drawn
    over it, the title logo in front; everything else (HUD, text, menus) sits at the screen plane. No-op elsewhere. */
@@ -1421,12 +1436,7 @@ enum { RS_SCREEN, RS_WORLD, RS_SKY, RS_WEAPON, RS_BACKDROP, RS_LOGO };
 #else
 #define R_STEREOMARK(l)
 #endif
-/* [3DS] Display > Blood: red or green (as Doom 64 EX offers); rendering only, kept by the platform */
-int  I_GreenBlood(void);
-void I_GreenBloodToggle(void);
-#else
-#define M_TOUCHRECT(i, x0, y0, x1, y1, k)
-#endif
+extern fixed_t r_viewxscale;   /* [3DS] widescreen view-space x scale (r_main.c); FRACUNIT on N64 */
 
 typedef struct
 {

@@ -20,7 +20,7 @@ extern int DefaultConfiguration[MP_NUMPRESETS][13];
 static u32 S_ChecksumLen(void *s, int len);
 
 #define SETTINGS_MAGIC   0x44363453  /* 'D64S' */
-#define SETTINGS_VERSION 10  /* 2: + sp_autorun (single-player autorun kept apart from MP player 1)
+#define SETTINGS_VERSION 11  /* 2: + sp_autorun (single-player autorun kept apart from MP player 1)
                                 3: same layout; the default preset became Modern 2 (see the migration below)
                                 4: same layout; multiplayer player 1 also defaults to Modern 2, not Options
                                 5: + mpsettings.dmexit, suicidefrags, dmweapons, dmpowerups, dmtriggerfix
@@ -32,7 +32,8 @@ static u32 S_ChecksumLen(void *s, int len);
                                      (end of mpsettings_t)
                                 8: + mpsettings.teamplay, team[] (Team Deathmatch)
                                 9: + mpsettings.mutator
-                               10: + mpsettings.ctf, capturelimit (Capture the Flag) */
+                               10: + mpsettings.ctf, capturelimit (Capture the Flag)
+                               11: + mpsettings.spawnprotect (Spawn Protection) */
 #define EEP_BYTES        512         /* EEPROM 4K */
 
 typedef struct
@@ -537,6 +538,50 @@ static boolean I_MigrateToV10(settings_t *s)
     return true;
 }
 
+/* Version 10 -> today's layout: mpsettings_t gained spawnprotect at its end. A v10 record is today's with
+   mpsettings_t cut before spawnprotect: the header, the shorter mpsettings_t, then the same tail (checksum last). */
+#define MPSETTINGS_V10_SIZE ((int)(long)&((mpsettings_t *)0)->spawnprotect)
+static boolean I_MigrateV10(settings_t *s)
+{
+    static settings_t o;
+    int head = (int)((u8 *)&s->mp - (u8 *)s);
+    int tail = (int)sizeof(settings_t) - head - (int)sizeof(mpsettings_t);   /* includes the checksum */
+    int oldsize = head + MPSETTINGS_V10_SIZE + tail;
+    u8 *src = (u8 *)&o, *dst = (u8 *)s;
+    u32 sum;
+
+    D_memcpy(&o, s, sizeof(o));
+    D_memcpy(&sum, src + oldsize - 4, 4);
+    if (o.size != oldsize || sum != S_ChecksumLen(&o, oldsize - 4))
+        return false;
+    D_memset(s, 0, sizeof(settings_t));
+    D_memcpy(dst, src, head);
+    D_memcpy(dst + head, src + head, MPSETTINGS_V10_SIZE);
+    D_memcpy(dst + head + sizeof(mpsettings_t), src + head + MPSETTINGS_V10_SIZE, tail - 4);
+    s->size = sizeof(settings_t);
+    return true;
+}
+
+/* Versions 1-10 -> 11: Spawn Protection off. */
+static boolean I_MigrateToV11(settings_t *s)
+{
+    int oldver = s->version;
+
+    if (oldver == 10)
+    {
+        if (!I_MigrateV10(s))
+            return false;
+    }
+    else if (!I_MigrateToV10(s))
+        return false;
+
+    s->mp.spawnprotect = 0;
+    s->version = SETTINGS_VERSION;
+    s->checksum = S_Checksum(s);
+    I_DebugLog("[d64ss] settings: migrated v%d to v%d", oldver, SETTINGS_VERSION);
+    return true;
+}
+
 /* Versions 1-4 -> today's layout, in the work copy: check the old record, run the old migrations on it, then widen
    it. New v5 fields: the DM flags Allow DM Exit and Suicides Subtract Frags start on (their defaults); each player's
    sensitivity, brightness and sound volume start from the global Options values, which is what multiplayer used
@@ -613,11 +658,109 @@ static boolean I_MigrateSettings(settings_t *s)
     return true;
 }
 
+/* the record in the work copy is today's layout (migrated if it was older) and intact */
+static boolean S_ValidRecord(settings_t *s)
+{
+    int oldver;
+
+    if (s->magic != SETTINGS_MAGIC)
+        return false;
+    oldver = s->version;
+    if (oldver == SETTINGS_VERSION)
+        return s->size == sizeof(settings_t) && s->checksum == S_Checksum(s);
+    if (oldver >= 1 && oldver < SETTINGS_VERSION)
+        return I_MigrateToV11(s);
+    return false;
+}
+
+/* today's settings into a record (no checksum) */
+static void S_Fill(settings_t *s)
+{
+    int i;
+
+    D_memset(s, 0, sizeof(settings_t));
+    s->magic = SETTINGS_MAGIC;
+    s->version = SETTINGS_VERSION;
+    s->size = sizeof(settings_t);
+    s->mp = mpsettings;
+    D_memcpy(s->bindings, ActualConfiguration, sizeof(s->bindings));
+    s->confignum = ConfgNumb;
+    s->sensitivity = M_SENSITIVITY;
+    s->sfxvolume = SfxVolume;
+    s->musvolume = MusVolume;
+    s->brightness = brightness;
+    s->display_x = Display_X;
+    s->display_y = Display_Y;
+    s->messages = enable_messages;
+    s->statusbar = enable_statusbar;
+    s->showfps = mp_showfps;
+    for (i = 0; i < MAXPLAYERS; i++)
+        s->autorun[i] = mp_autorun[i];
+    s->sp_autorun = sp_autorun;
+    for (i = 0; i < MAXPLAYERS; i++)
+    {
+        s->mp_sensitivity[i] = mp_sensitivity[i];
+        s->mp_brightness[i] = mp_brightness[i];
+        s->mp_sfxvolume[i] = mp_sfxvolume[i];
+    }
+}
+
+#ifdef MENU_NETLOBBY
+/* [3DS] Wireless sessions: every console must run the same simulation, so the multiplayer setup and bindings stay
+   at their defaults (the host's menu choices then drive them, and are never saved on the guests). A player's own
+   options only change what their console draws, plays and sends (sensitivity and autorun are applied to the pad
+   words before they go out, c_input.c), so each console loads and saves those as usual. net_base is the record as
+   saved (or the defaults when there is none); a session save changes only the personal fields in it. */
+static settings_t net_base;
+
+static void I_LoadPersonal(settings_t *s)
+{
+    if (!s)
+    {
+        S_Fill(&net_base);    /* the defaults */
+        return;
+    }
+    net_base = *s;
+    M_SENSITIVITY = S_Clamp100(s->sensitivity);
+    SfxVolume = S_Clamp100(s->sfxvolume);
+    MusVolume = S_Clamp100(s->musvolume);
+    brightness = S_Clamp100(s->brightness);
+    Display_X = s->display_x;
+    Display_Y = s->display_y;
+    enable_messages = s->messages != 0;
+    enable_statusbar = s->statusbar != 0;
+    mp_showfps = s->showfps != 0;
+    sp_autorun = s->sp_autorun != 0;
+    if (mp_localplayer >= 0 && mp_localplayer < MAXPLAYERS)
+        mp_autorun[mp_localplayer] = s->autorun[0] != 0;   /* player 1's, as in a Bot Match */
+    S_SetSoundVolume(SfxVolume);
+    S_SetMusicVolume(MusVolume);
+    I_DebugLog("[d64ss] settings: personal options loaded (wireless session)");
+}
+
+static void I_FillPersonal(settings_t *s)
+{
+    *s = net_base;
+    s->sensitivity = M_SENSITIVITY;
+    s->sfxvolume = SfxVolume;
+    s->musvolume = MusVolume;
+    s->brightness = brightness;
+    s->display_x = Display_X;
+    s->display_y = Display_Y;
+    s->messages = enable_messages;
+    s->statusbar = enable_statusbar;
+    s->showfps = mp_showfps;
+    s->sp_autorun = sp_autorun;
+    if (mp_localplayer >= 0 && mp_localplayer < MAXPLAYERS)
+        s->autorun[0] = mp_autorun[mp_localplayer];
+}
+#endif
+
 void I_LoadSettings(void)
 {
     u64 img[EEP_BYTES / 8];             /* work copy: eep_image must keep mirroring the EEPROM for I_SaveSettings */
     settings_t *s = (settings_t *)img;
-    int i, oldver;
+    int i;
 
     if (sizeof(settings_t) > EEP_BYTES)
         return;
@@ -631,20 +774,14 @@ void I_LoadSettings(void)
     I_DebugLog("[d64ss] settings: eeprom %s", eep_present ? "present" : "absent");
     D_memcpy(img, eep_image, sizeof(img));
 
-    if (!eep_present || s->magic != SETTINGS_MAGIC)
+#ifdef MENU_NETLOBBY
+    if (I_NetSession())
+    {
+        I_LoadPersonal(eep_present && S_ValidRecord(s) ? s : NULL);
         return;
-    oldver = s->version;
-    if (oldver == SETTINGS_VERSION)
-    {
-        if (s->size != sizeof(settings_t) || s->checksum != S_Checksum(s))
-            return;
     }
-    else if (oldver >= 1 && oldver < SETTINGS_VERSION)
-    {
-        if (!I_MigrateToV10(s))
-            return;
-    }
-    else
+#endif
+    if (!eep_present || !S_ValidRecord(s))
         return;
 
     mpsettings = s->mp;
@@ -661,6 +798,8 @@ void I_LoadSettings(void)
     mpsettings.ctf = mpsettings.ctf != 0;
     if (mpsettings.capturelimit < 0 || mpsettings.capturelimit > 100)
         mpsettings.capturelimit = 5;
+    if (mpsettings.spawnprotect < 0 || mpsettings.spawnprotect > 10)
+        mpsettings.spawnprotect = 0;
     for (i = 0; i < MAXPLAYERS; i++)
         mpsettings.team[i] &= 3;
     if (mpsettings.itemrespawntime != 10 && mpsettings.itemrespawntime != 15 &&
@@ -703,30 +842,12 @@ void I_SaveSettings(void)
         return; /* a demo has its own key config loaded: never save it as the player's */
 
     D_memset(img, 0, sizeof(img));
-    s->magic = SETTINGS_MAGIC;
-    s->version = SETTINGS_VERSION;
-    s->size = sizeof(settings_t);
-    s->mp = mpsettings;
-    D_memcpy(s->bindings, ActualConfiguration, sizeof(s->bindings));
-    s->confignum = ConfgNumb;
-    s->sensitivity = M_SENSITIVITY;
-    s->sfxvolume = SfxVolume;
-    s->musvolume = MusVolume;
-    s->brightness = brightness;
-    s->display_x = Display_X;
-    s->display_y = Display_Y;
-    s->messages = enable_messages;
-    s->statusbar = enable_statusbar;
-    s->showfps = mp_showfps;
-    for (i = 0; i < MAXPLAYERS; i++)
-        s->autorun[i] = mp_autorun[i];
-    s->sp_autorun = sp_autorun;
-    for (i = 0; i < MAXPLAYERS; i++)
-    {
-        s->mp_sensitivity[i] = mp_sensitivity[i];
-        s->mp_brightness[i] = mp_brightness[i];
-        s->mp_sfxvolume[i] = mp_sfxvolume[i];
-    }
+#ifdef MENU_NETLOBBY
+    if (I_NetSession())
+        I_FillPersonal(s);
+    else
+#endif
+    S_Fill(s);
     s->checksum = S_Checksum(s);
 
     /* EEPROM writes take ~15 ms per 8-byte block: only rewrite blocks that changed */

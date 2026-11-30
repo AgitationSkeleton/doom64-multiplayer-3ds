@@ -27,6 +27,7 @@ boolean     playerstartset[MAXPLAYERS];
 int         mp_levelstarttic;
 int         mp_fragwinner = -1;
 int          mp_leveltic;    /* tics since the level started (mp_ctf.c uses it too) */
+static int   mp_obitlock[MAXPLAYERS];   /* killfeed: mp_leveltic until which pickup messages wait (MP_Obituary) */
 
 int vp_x = 0, vp_y = 0, vp_w = SCREEN_WD, vp_h = SCREEN_HT;
 int mp_viewproj = 0;    /* the current view's projection: 0 normal, 1 wide (320x120), 2 tall (160x240) */
@@ -65,7 +66,8 @@ mpsettings_t mpsettings =
     { TEAM_RED, TEAM_BLUE, TEAM_RED, TEAM_BLUE },  /* teams */
     MU_NONE,        /* mutator */
     false,          /* ctf */
-    5               /* capturelimit */
+    5,              /* capturelimit */
+    0               /* spawnprotect: off */
 };
 
 /* [MP] per-player options (pause menu); defaults match the global Options defaults */
@@ -336,11 +338,14 @@ void MP_ClearGame(void)
     S_SetSoundVolume(SfxVolume); /* [MP] multiplayer ran the master at full (per-player volumes) */
 }
 
+static int mp_coopartifacts;   /* co-op: the demon keys found this game (MP_CoopShare) */
+
 void MP_SetupGame(void)
 {
     int p;
 
     netgame = (mpsettings.mode == gt_coop) ? gt_coop : gt_deathmatch;
+    mp_coopartifacts = 0;   /* a new game: no demon keys found yet */
 
     if (mp_attract)
     {
@@ -406,6 +411,7 @@ void MP_LevelStart(void)
     for (p = 0; p < MAXPLAYERS; p++)
     {
         playerstartset[p] = false;
+        mp_obitlock[p] = 0;
         players[p].frags = 0;   /* frags count per map (frag limit would otherwise end the next map at once) */
 
         /* deathmatch: everyone starts each map fresh (health, armor, weapons, ammo), like a respawn */
@@ -751,6 +757,227 @@ void MP_SpawnPlayers(void)
     B_InitLevel();
 }
 
+/* [MP] Co-op: a key or demon key one player picks up is everyone's at once (PsyDoom shares keys the same way), so
+   nobody has to walk back for it. Demon keys stay the whole game: a death (whatever "Keep Keys" says) or a level
+   started dead (a full reset) gives them back. mp_coopartifacts holds the ones found; a new game clears it, and the
+   players' own (a loaded save, a password) count too. mp_coopartifacts is defined above MP_SetupGame. */
+
+int MP_CoopArtifacts(void)
+{
+    int p, a = mp_coopartifacts;
+    for (p = 0; p < MAXPLAYERS; p++)
+        if (playeringame[p])
+            a |= players[p].artifacts;
+    return a;
+}
+
+void MP_CoopShare(player_t *player, int card, int artflag, const char *what)
+{
+    static char msg[48];
+    int p;
+    if (!MP_COOP())
+        return;
+    mp_coopartifacts |= artflag;
+    sprintf(msg, "%.12s %s.", MP_PlayerName(PLAYERNUM(player)), what);
+    for (p = 0; p < MAXPLAYERS; p++)
+    {
+        player_t *o = &players[p];
+        if (!playeringame[p] || o == player)
+            continue;
+        if (card >= 0 && !o->cards[card])
+        {
+            o->cards[card] = true;
+        }
+        else if (artflag && !(o->artifacts & artflag))
+        {
+            o->artifacts |= artflag;
+        }
+        else
+            continue;
+        o->bonuscount += 4;   /* p_inter.c BONUSADD: the pickup flash */
+        if (!MP_MessageLocked(o))
+        {
+            o->message = msg;
+            o->messagetic = MSGTICS;
+        }
+    }
+}
+
+void MP_CoopRestore(player_t *p)
+{
+    if (MP_COOP())
+        p->artifacts |= MP_CoopArtifacts();
+}
+
+/* [MP] Killfeed: a player's death goes to every player's message line, in ZDoom's obituary words (%o the one who
+   died, %k the killer; "%k unmade %o" for the Unmaker, which ZDoom has no line for). A CTF announcement holding the
+   line takes precedence (CTF_MessageLocked), and one that follows the death in the same tic (the flag dropped)
+   replaces it. Deterministic (no P_Random), so every console of a networked game shows the same. */
+#define MP_OBITHOLD (TICRATE * 3)          /* a killfeed line keeps pickup messages off the line this long */
+
+/* [MP] Spawn Protection (DM flag, seconds, 0 = off): invulnerable after every (re)spawn, in both modes, until the
+   time runs out or the player fires (P_FireWeapon). It is the ordinary invulnerability power, so the holder's
+   screen flashes and others see the sprite inverted (r_phase3.c); an invulnerability sphere picked up meanwhile
+   takes over (P_GivePower), and firing no longer ends it. */
+static boolean mp_spawnprot[MAXPLAYERS];
+
+void MP_SpawnProtect(player_t *p)
+{
+    int n = PLAYERNUM(p);
+    if (!MP_ACTIVE() || mpsettings.spawnprotect <= 0 || mp_attract || n < 0 || n >= MAXPLAYERS)
+        return;
+    p->powers[pw_invulnerability] = mpsettings.spawnprotect * TICRATE;
+    mp_spawnprot[n] = true;
+}
+
+void MP_SpawnProtectEnd(player_t *p, boolean keeppower)
+{
+    int n = PLAYERNUM(p);
+    if (n < 0 || n >= MAXPLAYERS || !mp_spawnprot[n])
+        return;
+    mp_spawnprot[n] = false;
+    if (!keeppower)
+        p->powers[pw_invulnerability] = 0;
+}
+
+boolean MP_MessageLocked(player_t *pl)
+{
+    int p = PLAYERNUM(pl);
+    return CTF_MessageLocked(pl) || (p >= 0 && p < MAXPLAYERS && mp_obitlock[p] > mp_leveltic);
+}
+
+static const char *MP_WeaponObit(weapontype_t w)
+{
+    switch (w)
+    {
+    case wp_fist:         return "%o chewed on %k's fist.";
+    case wp_chainsaw:     return "%o was mowed over by %k's chainsaw.";
+    case wp_pistol:       return "%o was tickled by %k's pea shooter.";
+    case wp_shotgun:      return "%o chewed on %k's boomstick.";
+    case wp_supershotgun: return "%o was splattered by %k's super shotgun.";
+    case wp_chaingun:     return "%o was mowed down by %k's chaingun.";
+    case wp_missile:      return "%o rode %k's rocket.";
+    case wp_plasma:       return "%o was melted by %k's plasma gun.";
+    case wp_bfg:          return "%o couldn't hide from %k's BFG.";
+    case wp_laser:        return "%k unmade %o.";
+    default:              return "%o was killed by %k.";
+    }
+}
+
+static const char *MP_MonsterObit(mobj_t *source, boolean melee)
+{
+    switch (source->type)
+    {
+    case MT_POSSESSED1:  return "%o was killed by a zombieman.";
+    case MT_POSSESSED2:  return "%o was shot by a sergeant.";
+    case MT_IMP1:        return melee ? "%o was slashed by an imp." : "%o was burned by an imp.";
+    case MT_IMP2:        return melee ? "%o was slashed by a nightmare imp." : "%o was burned by a nightmare imp.";
+    case MT_DEMON1:      return "%o was bit by a demon.";
+    case MT_DEMON2:      return "%o was eaten by a spectre.";
+    case MT_CACODEMON:   return melee ? "%o got too close to a cacodemon." : "%o was smitten by a cacodemon.";
+    case MT_BRUISER1:    return melee ? "%o was ripped open by a Baron of Hell." : "%o was bruised by a Baron of Hell.";
+    case MT_BRUISER2:    return melee ? "%o was gutted by a Hell Knight." : "%o was splayed by a Hell Knight.";
+    case MT_SKULL:       return "%o was spooked by a lost soul.";
+    case MT_BABY:        return "%o let an arachnotron get them.";
+    case MT_MANCUBUS:    return "%o was squashed by a mancubus.";
+    case MT_CYBORG:      return "%o was splattered by a cyberdemon.";
+    case MT_RESURRECTOR: return "%o was slain by the Mother Demon.";
+    default:             return "%o died.";
+    }
+}
+
+static void MP_ObitFormat(char *out, int size, const char *fmt, int victim, int killer)
+{
+    int n = 0;
+    const char *s;
+    while (*fmt && n < size - 1)
+    {
+        if (fmt[0] == '%' && (fmt[1] == 'o' || fmt[1] == 'k'))
+        {
+            int who = (fmt[1] == 'o') ? victim : killer;
+            s = MP_PlayerName(who);
+            if (n < size - 1)
+                out[n++] = (char)MSG_PLAYER(who);   /* the name in the player's (team) colour */
+            while (*s && n < size - 2)
+                out[n++] = *s++;
+            out[n++] = MSG_WHITE;
+            fmt += 2;
+            continue;
+        }
+        out[n++] = *fmt++;
+    }
+    out[n] = 0;
+}
+
+void MP_Obituary(mobj_t *target, mobj_t *inflictor, mobj_t *source, int damage)
+{
+    static char msg[80];
+    const char *fmt;
+    int victim, killer = -1, p;
+    sector_t *sec;
+
+    if (!MP_ACTIVE() || !target->player || mp_spawnstomp)
+        return;
+    victim = PLAYERNUM(target->player);
+
+    if (source && source->player)
+    {
+        killer = PLAYERNUM(source->player);
+        if (killer == victim)
+        {
+            if (inflictor && inflictor->type == MT_PROP_BARREL)
+                fmt = "%o went boom.";
+            else if (inflictor && inflictor != source)
+                fmt = "%o should have stood back.";   /* own rocket, plasma or BFG */
+            else
+                fmt = "%o suicides.";
+        }
+        else if (MP_Teammates(killer, victim))
+        {
+            static const char *friendly[4] = { "%k mows down a teammate.", "%k seems to need glasses.",
+                                               "%k gets a frag for the other team.", "%k loses another friend." };
+            fmt = MP_COOP() ? "%k loses another friend." : friendly[gametic & 3];
+        }
+        else if (inflictor && inflictor == source && damage >= 10000)
+            fmt = "%o was telefragged by %k.";
+        else if (inflictor && inflictor->type == MT_PROP_BARREL)
+            fmt = "%o was killed by %k.";
+        else if (inflictor && inflictor->type == MT_PROJ_ROCKET)
+            fmt = "%o rode %k's rocket.";
+        else if (inflictor && inflictor->type == MT_PROJ_PLASMA)
+            fmt = "%o was melted by %k's plasma gun.";
+        else if (inflictor && inflictor->type == MT_PROJ_BFG)
+            fmt = "%o was splintered by %k's BFG.";
+        else
+            fmt = MP_WeaponObit(source->player->readyweapon);
+    }
+    else if (source)
+    {
+        if (inflictor && inflictor->type == MT_PROP_BARREL)
+            fmt = "%o went boom.";
+        else
+            fmt = MP_MonsterObit(source, inflictor == source);
+    }
+    else
+    {
+        sec = target->subsector ? target->subsector->sector : NULL;
+        if (sec && (sec->flags & (MS_DAMAGEX5 | MS_DAMAGEX10 | MS_DAMAGEX20)) && target->z <= target->floorz)
+            fmt = "%o mutated.";
+        else
+            fmt = "%o was squished.";
+    }
+
+    MP_ObitFormat(msg, sizeof(msg), fmt, victim, killer < 0 ? victim : killer);
+    for (p = 0; p < MAXPLAYERS; p++)
+    {
+        if (!playeringame[p] || CTF_MessageLocked(&players[p]))
+            continue;
+        players[p].message = msg;
+        players[p].messagetic = MSGTICS;
+        mp_obitlock[p] = mp_leveltic + MP_OBITHOLD;   /* pickups wait (MP_MessageLocked) */
+    }
+}
+
 /* Mid-level respawn (multiplayer). Keeps frags and stats; the corpse stays behind. */
 void MP_PlayerReborn(int playernum)
 {
@@ -828,6 +1055,12 @@ boolean MP_ExitsAllowed(void)
 /* [MP] stick sensitivity: each splitscreen player's own (pause menu); otherwise Options > Control Stick */
 int MP_Sensitivity(int p)
 {
+#ifdef MENU_NETLOBBY
+    /* [3DS] wireless sessions: the top setting for everyone; each console scales its own player's turning by its own
+       sensitivity before the input goes out (c_input.c), so no console's setting reaches another's simulation */
+    if (I_NetSession())
+        return 100;
+#endif
     if (MP_PERPLAYER() && p >= 0 && p < MAXPLAYERS && !playerisbot[p])
         return mp_sensitivity[p];
     return M_SENSITIVITY;
@@ -1388,7 +1621,7 @@ static int   keycolors[NUMCARDS] = { 0x4060ffff, 0xffff40ff, 0xff4040ff, 0x4060f
 
 /* word-wrap 'in' to lines of at most maxchars visible characters (colour codes take no room), joined by newlines for
    ST_Message; a word longer than a line is broken */
-static void MP_WrapText(char *out, int outsize, const char *in, int maxchars)
+void MP_WrapText(char *out, int outsize, const char *in, int maxchars)
 {
     int len = 0, o = 0, linestart = 0, lastspace = -1, col = 0, i;
     char c;
@@ -1407,7 +1640,7 @@ static void MP_WrapText(char *out, int outsize, const char *in, int maxchars)
             continue;
         }
         out[o++] = c;
-        if (c >= MSG_RED && c <= MSG_WHITE)
+        if (MSG_ISCODE(c))
             continue;                       /* colour code: no width */
         if (c == ' ')
             lastspace = o - 1;
@@ -1430,7 +1663,7 @@ static void MP_WrapText(char *out, int outsize, const char *in, int maxchars)
             lastspace = -1;
             /* count the visible characters already on the new line */
             for (col = 0, len = linestart; len < o; len++)
-                if (!(out[len] >= MSG_RED && out[len] <= MSG_WHITE))
+                if (!MSG_ISCODE(out[len]))
                     col++;
         }
     }

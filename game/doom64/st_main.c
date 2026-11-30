@@ -240,7 +240,14 @@ void ST_Drawer (void) // 80029DC0
         if (ms_alpha >= 255)
             ms_alpha = 255;
 
-        ST_Message(20, 20, player->message, ms_alpha | 0xffffff00);
+        if (MP_ACTIVE())
+        {   /* [MP] killfeed lines with long names: wrap inside the screen */
+            char wrapped[160];
+            MP_WrapText(wrapped, sizeof(wrapped), player->message, (SCREEN_WD - 40) / 8);
+            ST_Message(20, 20, wrapped, ms_alpha | 0xffffff00);
+        }
+        else
+            ST_Message(20, 20, player->message, ms_alpha | 0xffffff00);
     }
 
     if (enable_statusbar)
@@ -442,10 +449,12 @@ void ST_Message(int x,int y,char *text,int color) // 8002A36C
             ypos += (ST_FONTWHSIZE+1);
             xpos = x;
         }
-        else if (c >= MSG_RED && c <= MSG_WHITE)
+        else if (MSG_ISCODE(c))
         {
-            /* [MP] colour codes (CTF announcements): the team colours, or back to the text's own colour */
+            /* [MP] colour codes (CTF announcements, killfeed): the team colours, a player's colour, or back to the
+               text's own colour */
             int cc = (c == MSG_WHITE) ? color :
+                     (c >= MSG_PLAYER(0)) ? (MP_PlayerColor(c - MSG_PLAYER(0)) | (color & 0xff)) :
                      (MP_TeamColor((c == MSG_BLUE) ? TEAM_BLUE : TEAM_RED) | (color & 0xff));
             gDPSetPrimColorD64(GFX1++, 0, 0, cc);
         }

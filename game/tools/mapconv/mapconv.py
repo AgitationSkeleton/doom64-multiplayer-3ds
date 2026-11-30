@@ -30,7 +30,7 @@ DEFAULT_D64 = os.path.join(HERE, "romdata", "DOOM64.WAD")
 
 def cmd_convert(a):
     meta = api.convert_set(a.set, a.source, a.d64, outdir=a.out, preview=not a.no_preview,
-                           place_starts=not a.no_starts, vis=not a.no_vis)
+                           place_starts=not a.no_starts, vis=not a.no_vis, auto_colors=a.auto_colors)
     errs = sum(len(e["errors"]) for e in meta["maps"])
     print("%d maps converted, %d structural errors -> %s" % (len(meta["maps"]), errs, a.out))
     return 1 if errs else 0
@@ -121,6 +121,10 @@ def main(argv=None):
     c.add_argument("--no-preview", action="store_true")
     c.add_argument("--no-starts", action="store_true")
     c.add_argument("--no-vis", action="store_true", help="skip the visibility estimate")
+    c.add_argument("--auto-colors", dest="auto_colors", action="store_true", default=None,
+                   help="add coloured lighting where the map shows coloured light sources (default: the set's "
+                        "\"auto_colors\")")
+    c.add_argument("--no-auto-colors", dest="auto_colors", action="store_false")
     c.set_defaults(fn=cmd_convert)
     b = sub.add_parser("buildwad")
     b.add_argument("--d64", default=DEFAULT_D64, help="original N64 DOOM64.WAD")

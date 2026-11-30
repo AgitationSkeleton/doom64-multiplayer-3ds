@@ -245,6 +245,7 @@ boolean P_GivePower (player_t *player, powertype_t power) // 8001472C
 	{
 	case pw_invulnerability:
 		player->powers[power] = INVULNTICS;
+		MP_SpawnProtectEnd(player, true); /* [MP] the sphere's power, not Spawn Protection's */
 		return true;
 	case pw_invisibility:
 		player->powers[power] = INVISTICS;
@@ -492,37 +493,55 @@ void P_TouchSpecialThing (mobj_t *special, mobj_t *toucher) // 80014810
 	case MT_ITEM_BLUECARDKEY:
 		mp_keepspecial = MP_ACTIVE(); /* [MP] keys stay for everyone */
 		if (!player->cards[it_bluecard])
+		{
 			message = "You pick up a blue keycard.";
+			MP_CoopShare(player, it_bluecard, 0, "picked up a blue keycard"); /* [MP] co-op: everyone's */
+		}
 		P_GiveCard(player, it_bluecard);
 		break;
     case MT_ITEM_REDCARDKEY:
 		mp_keepspecial = MP_ACTIVE();
 		if (!player->cards[it_redcard])
+		{
 			message = "You pick up a red keycard.";
+			MP_CoopShare(player, it_redcard, 0, "picked up a red keycard"); /* [MP] co-op: everyone's */
+		}
 		P_GiveCard(player, it_redcard);
 		break;
 	case MT_ITEM_YELLOWCARDKEY:
 		mp_keepspecial = MP_ACTIVE();
 		if (!player->cards[it_yellowcard])
+		{
 			message = "You pick up a yellow keycard.";
+			MP_CoopShare(player, it_yellowcard, 0, "picked up a yellow keycard"); /* [MP] co-op: everyone's */
+		}
 		P_GiveCard(player, it_yellowcard);
 		break;
 	case MT_ITEM_BLUESKULLKEY:
 		mp_keepspecial = MP_ACTIVE();
 		if (!player->cards[it_blueskull])
+		{
 			message = "You pick up a blue skull key.";
+			MP_CoopShare(player, it_blueskull, 0, "picked up a blue skull key"); /* [MP] co-op: everyone's */
+		}
 		P_GiveCard(player, it_blueskull);
 		break;
     case MT_ITEM_REDSKULLKEY:
 		mp_keepspecial = MP_ACTIVE();
 		if (!player->cards[it_redskull])
+		{
 			message = "You pick up a red skull key.";
+			MP_CoopShare(player, it_redskull, 0, "picked up a red skull key"); /* [MP] co-op: everyone's */
+		}
 		P_GiveCard(player, it_redskull);
 		break;
 	case MT_ITEM_YELLOWSKULLKEY:
 		mp_keepspecial = MP_ACTIVE();
 		if (!player->cards[it_yellowskull])
+		{
 			message = "You pick up a yellow skull key.";
+			MP_CoopShare(player, it_yellowskull, 0, "picked up a yellow skull key"); /* [MP] co-op: everyone's */
+		}
 		P_GiveCard(player, it_yellowskull);
 		break;
 
@@ -593,6 +612,7 @@ void P_TouchSpecialThing (mobj_t *special, mobj_t *toucher) // 80014810
             return;
 
         player->artifacts |= artflag;
+        MP_CoopShare(player, -1, artflag, "found a demon key"); /* [MP] co-op: everyone's, for the whole game */
 
         if (ArtifactLookupTable[player->artifacts] == 1) /* ART_FAST */
             message = "You have a feeling that\nit wasn't to be touched...";
@@ -616,7 +636,7 @@ void P_TouchSpecialThing (mobj_t *special, mobj_t *toucher) // 80014810
 		break;
 	}
 
-    if (message && !CTF_MessageLocked(player)) /* [MP] a CTF announcement takes precedence */
+    if (message && !MP_MessageLocked(player)) /* [MP] a CTF announcement or a killfeed line takes precedence */
     {
         player->message = message;
         player->messagetic = MSGTICS;
@@ -937,6 +957,7 @@ void P_DamageMobj (mobj_t *target, mobj_t *inflictor, mobj_t *source, int damage
 	int			saved;
 	player_t	*player;
 	fixed_t		thrust;
+	int			obitdamage = damage; /* [MP] killfeed: the damage as dealt (telefrags are 10000) */
 
 	if (!(target->flags & MF_SHOOTABLE))
 		return;						/* shouldn't happen... */
@@ -1050,6 +1071,8 @@ void P_DamageMobj (mobj_t *target, mobj_t *inflictor, mobj_t *source, int damage
 	if (target->health <= 0)
 	{
 		mp_killinflictor = inflictor; /* [MP] barrel penalties */
+		if (target->player)
+			MP_Obituary(target, inflictor, source, obitdamage); /* [MP] killfeed (before CTF's flag drop) */
 		P_KillMobj (source, target);
 		mp_killinflictor = NULL;
 		return;

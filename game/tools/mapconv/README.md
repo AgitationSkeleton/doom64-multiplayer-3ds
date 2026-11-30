@@ -98,6 +98,7 @@ Music and sky are assigned deterministically from `data/sets/<set>.json`:
 - **Music:** `music_pool`, `music_offset`, `music_stride` (default stride 7 over the 20 level tracks, so no two adjacent maps share a track).
 - **Sky:** `sky_pool`, in order (LIMEWAR uses all 11 skies once).
 - **Per-map overrides:** `overrides: {"MAP03": {"music": 100, "sky": 4, "name": "...", "next": 0, "secret": 0}}`.
+- **Coloured lighting:** `"auto_colors": true` (or `convert --auto-colors`) adds Doom 64-style sector colours where the PC map shows a coloured light source: glowing floors (lava, nukage, blood, water, flesh), red/amber/green/blue light fixtures, fire/blood/slime falls, flesh walls and green marble, a whole room at a time when its cues agree (`mapconv/autolight.py`). LIMEWAR has it on; BD64 maps keep their own colours. Off, the output is unchanged.
 
 ## Design
 

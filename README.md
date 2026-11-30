@@ -7,8 +7,8 @@ wireless with up to four, plus touch-screen menus and automap, stereoscopic 3D a
 Built on [DOOM64-RE](https://github.com/Erick194/DOOM64-RE), the complete reverse engineering of Doom 64 by [GEC].
 No Doom 64 data is included: a small builder makes the game from **your own Doom 64 (USA) ROM**.
 
-> **Pre-release.** Single-console play (campaign and Bot Match) is tested on hardware. Local wireless play between
-> consoles is not tested yet, which is why there is no full release so far. Reports are welcome.
+> Tested on hardware: the campaign, Bot Match, and local wireless between consoles (2DS XL and 3DS XL).
+> Reports are welcome.
 
 | | |
 |---|---|
@@ -27,7 +27,8 @@ Screenshots are captures of the game itself (top screen above, touch screen belo
   has, one player per screen.
 - **Local wireless** for 2 to 4 consoles (one player each, bots fill the rest), hosted and joined from the main menu.
   A link indicator in the corner of the touch screen shows the connection, as in PsyDoom 3DS. Every console runs the
-  same game in lockstep: only controller input crosses the link. *(Not yet tested on hardware.)*
+  same game in lockstep: only controller input crosses the link. Each player's options (volume, brightness, display,
+  controls, sensitivity, autorun) stay their own and are saved on their own console.
 - **The campaign**, with saved games: save and load anywhere from the pause menu, as Doom 64 EX does, besides the
   original passwords (entered on the touch screen).
 - **Touch screen:** every menu is on it (tap or use the buttons), and in play it shows the automap, which you can drag

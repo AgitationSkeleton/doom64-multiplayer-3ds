@@ -939,8 +939,8 @@ void plat_on_restart(void)
 }
 
 /* [3DS] Options > Controls (game PAD_FIXEDLAYOUT): PsyDoom 3DS's schemes, saved to controls.ini. A console's scheme is
-   only how its own buttons become pad words, so it is not game state; in a network game the menus follow the host's
-   pad on every console, so it is left alone there. */
+   only how its own buttons become pad words, so it is not game state; in a network game only the console whose player
+   is in the menu changes it (m_main.c M_MINE). */
 const char *I_PadSchemeName(void) { return ctr_scheme_name(); }
 
 static void write_controls_ini(void)
@@ -996,7 +996,6 @@ static void save_controls_ini(void)
 
 void I_PadSchemeCycle(int dir)
 {
-    if (net_state() == NET_RUNNING) return;
     ctr_scheme = (ctr_scheme + (dir < 0 ? 2 : 1)) % 3;
     save_controls_ini();
     plat_log("controls: %s", ctr_scheme_name());

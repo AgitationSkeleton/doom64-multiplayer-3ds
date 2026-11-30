@@ -524,9 +524,9 @@ static void IN_DrawPlayers(void)
     {
         p = in_order[i];
         x = MP_DM() ? 40 : 24;
-        ST_DrawString(x, IN_ROWY(i), mp_colornames[p], text_alpha | mp_textcolors[p]);
+        ST_DrawString(x, IN_ROWY(i), MP_PlayerName(p), text_alpha | mp_textcolors[p]);
         if (playerisbot[p] && MP_DM()) /* co-op: no room beside the three columns */
-            ST_DrawString(x + (SCREEN_WD - 2 * ST_GetCenterTextX((byte *)mp_colornames[p])) + 10, IN_ROWY(i), "bot", grey);
+            ST_DrawString(x + (SCREEN_WD - 2 * ST_GetCenterTextX((byte *)MP_PlayerName(p))) + 10, IN_ROWY(i), "bot", grey);
 
         if (MP_DM())
         {

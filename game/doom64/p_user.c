@@ -360,7 +360,11 @@ void P_BuildMove (player_t *player) // 80022154
 		speed ^= 1;
 #ifdef MENU_TOUCH
 	/* [3DS] Options > Controls > Autorun, with every preset; holding run walks */
-	else if (!playerisbot[PLAYERNUM(player)] && (MP_ACTIVE() ? mp_autorun[PLAYERNUM(player)] : sp_autorun))
+	else if (!playerisbot[PLAYERNUM(player)] && (MP_ACTIVE() ? mp_autorun[PLAYERNUM(player)] : sp_autorun)
+#ifdef MENU_NETLOBBY
+	         && !I_NetSession()   /* [3DS] wireless: each console applies its own autorun to its run button */
+#endif
+	         )
 		speed ^= 1;
 #endif
 
@@ -464,7 +468,11 @@ void P_BuildMove (player_t *player) // 80022154
             sensitivity = (int)(((buttons & 0xff00) >> 8) << 24) >> 24;
             sensitivity = -sensitivity;
 
-            if(sensitivity >= MAXSENSIVITY || sensitivity <= -MAXSENSIVITY)
+            if(sensitivity >= MAXSENSIVITY || sensitivity <= -MAXSENSIVITY
+#ifdef MENU_NETLOBBY
+               || (I_NetSession() && sensitivity)   /* [3DS] pre-scaled by the sending console (MP_Sensitivity) */
+#endif
+               )
             {
                 sensitivity = (((MP_Sensitivity(PLAYERNUM(player)) * 800) / 100) + 233) * sensitivity; /* [MP] per player */
                 player->angleturn += (sensitivity / 80) << 17;
@@ -829,6 +837,18 @@ void P_PlayerThink (player_t *player) // 80022D60
 		weapon = player->pendingweapon;
 		if (weapon == wp_nochange)
 			weapon = player->readyweapon;
+
+#ifdef PAD_FIXEDLAYOUT
+		/* [ports] a weapon-group request picks the group's weapon directly (the groups below); its A/B bits are the
+		   group, not previous/next presses. Acts once per request: a frame that runs two tics shows both the word. */
+		if ((buttons & PAD_WEAPONSEL) &&
+			(!(oldbuttons & PAD_WEAPONSEL) || PAD_WEAPONGROUP(oldbuttons) != PAD_WEAPONGROUP(buttons)))
+			P_WeaponGroup(player, PAD_WEAPONGROUP(buttons), weapon);
+		if (buttons & PAD_WEAPONSEL)
+			buttons &= ~(PAD_A | PAD_B);
+		if (oldbuttons & PAD_WEAPONSEL)
+			oldbuttons &= ~(PAD_A | PAD_B);
+#endif
 
 		if ((buttons & cbutton->BT_WEAPONBACKWARD) && !(oldbuttons & cbutton->BT_WEAPONBACKWARD))
 		{

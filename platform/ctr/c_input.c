@@ -19,6 +19,7 @@
  * Circle Pad navigate, A/X/Y/R confirm, B and SELECT go back (START), as PsyDoom 3DS's A = confirm, B/SELECT = back.
  */
 #include <string.h>
+#include <math.h>
 #include "doomdef.h"
 #include "p_local.h"
 #include "../common/plat.h"
@@ -71,6 +72,51 @@ static s8 axis80(int v)
     return (s8)a;
 }
 
+/* Stick drift. A worn Circle Pad (2DS XL / 3DS XL ones especially) rests some way off centre, enough to pass a small
+   dead zone and slide the player. Two defences:
+   - the resting position is learned: a reading that stays small (under STICK_REST_MAX) and steady (within
+     STICK_STEADY) for STICK_REST_FRAMES frames becomes the stick's centre. A held tilt that small and that still
+     is not deliberate movement, so nothing real is lost;
+   - a round dead zone of STICK_DEAD around that centre, with the rest of the travel stretched so a full push is
+     still full speed. The C-Stick gets the same, with its own centre. */
+#define STICK_DEAD          24
+#define STICK_FULL          150
+#define STICK_REST_MAX      40
+#define STICK_STEADY        3
+#define STICK_REST_FRAMES   90
+
+typedef struct { int rx, ry, lx, ly, steady; } stickcal_t;
+static stickcal_t cal_circle, cal_cstick;
+
+static void stick_filter(stickcal_t *c, int *px, int *py)
+{
+    int x = *px, y = *py;
+    float m, k;
+
+    if (x > -STICK_REST_MAX && x < STICK_REST_MAX && y > -STICK_REST_MAX && y < STICK_REST_MAX &&
+        x - c->lx >= -STICK_STEADY && x - c->lx <= STICK_STEADY && y - c->ly >= -STICK_STEADY && y - c->ly <= STICK_STEADY) {
+        if (++c->steady >= STICK_REST_FRAMES) {
+            c->rx = x;
+            c->ry = y;
+            c->steady = STICK_REST_FRAMES;
+        }
+    } else
+        c->steady = 0;
+    c->lx = x;
+    c->ly = y;
+
+    x -= c->rx;
+    y -= c->ry;
+    m = sqrtf((float)(x * x + y * y));
+    if (m < STICK_DEAD) {
+        *px = *py = 0;
+        return;
+    }
+    k = (m - STICK_DEAD) / m * (float)STICK_FULL / (float)(STICK_FULL - STICK_DEAD);
+    *px = (int)(x * k);
+    *py = (int)(y * k);
+}
+
 const char *ctr_scheme_name(void)
 {
     return ctr_scheme == SCHEME_MODERN ? "Modern" : ctr_scheme == SCHEME_PSX ? "PSX" : "PSX Alt";
@@ -78,66 +124,52 @@ const char *ctr_scheme_name(void)
 
 /* ------------------------------------------------------------------ weapon groups (PsyDoom p_tick.cpp) */
 
-/* Each group picks between two weapons, preferring the first, and swaps to the second when the first is already in
-   hand or not owned; weapons not owned are skipped. Doom 64's Unmaker leads the energy group (strongest first). */
-static const int groups[4][3] = {
-    { wp_supershotgun, wp_shotgun, -1 },        /* Shotguns   */
-    { wp_missile, wp_chainsaw, -1 },            /* Rocket/Saw */
-    { wp_chaingun, wp_pistol, -1 },             /* Chaingun   */
-    { wp_laser, wp_bfg, wp_plasma },            /* Unmaker/BFG/Plasma: strongest first */
-};
+/* A group press is sent to the game as a direct request (PAD_WEAPONSEL with the group in the A/B bits), and the game
+   picks the weapon itself (p_user.c P_WeaponGroup: the group's strongest owned weapon, or the next one in the group
+   when one of it is already in hand), from the player's state on the tic that runs it, so it is exact over local
+   wireless too. Game groups: 0 shotguns, 1 chaingun/pistol, 2 rocket launcher/chainsaw, 3 Unmaker/BFG/plasma.
+   Each request, and the gap after it, is held until a game tic has read the pad (x_tics_read): frames run at up to
+   60 fps and tics at 30, so a one-frame word could fall between two tics; the gap lets the same group twice in a
+   row count twice. */
+#define WQ_MAX 8
+static int wq[WQ_MAX], wq_len;       /* game groups waiting to be sent */
+static int wsend = -1;               /* the group being sent, or -1 */
+static int wgap;                     /* the gap after it is being sent */
+static int wphase_tic = -1;          /* the tic counter when the current request/gap started */
 
-static int wtarget = -1, wpulses, wphase;
-static int wphase_tic = -1;          /* the tic counter when the current press/release started */
-static u16 wphase_btn;               /* what the current phase sends */
-
-static int current_weapon(player_t *p)
+static void wq_clear(void)
 {
-    return (p->pendingweapon != wp_nochange) ? (int)p->pendingweapon : (int)p->readyweapon;
+    wq_len = 0;
+    wsend = -1;
+    wgap = 0;
+    wphase_tic = -1;
 }
 
 static void group_pressed(int g)
 {
-    player_t *p = MP_LocalPlayer();
-    int cur, i, n = 0, cand[3], pick = -1;
-    if (!p || !p->mo) return;
-    cur = current_weapon(p);
-    for (i = 0; i < 3; i++) if (groups[g][i] >= 0 && p->weaponowned[groups[g][i]]) cand[n++] = groups[g][i];
-    if (!n) return;
-    for (i = 0; i < n; i++) if (cand[i] == cur) { pick = cand[(i + 1) % n]; break; }
-    if (pick < 0) pick = cand[0];
-    if (pick == cur) return;
-    wtarget = pick;
-    wpulses = 0;
-    wphase = 0;
-    wphase_tic = -1;
-    wphase_btn = 0;
+    if (wq_len < WQ_MAX) wq[wq_len++] = g;
 }
 
-/* next/previous weapon pulses (the game switches on a press edge) until the target is in hand. Each press and each
-   release is held until a game tic has read the pad (x_tics_read): frames run at up to 60 fps and tics at 30, so a
-   one-frame press could fall between two tics and be missed, which made group selection hit or miss. */
-static u16 weapon_pulse(void)
+static u16 weapon_request(void)
 {
-    player_t *p = MP_LocalPlayer();
-    int cur, fwd = 0, back = 0, w;
-    if (wtarget < 0 || !p || !p->mo) return 0;
-    if (wphase_tic >= 0 && x_tics_read == wphase_tic)
-        return wphase_btn;              /* no tic has seen this phase yet: keep it */
-    wphase_tic = x_tics_read;
-    cur = current_weapon(p);
-    if (cur == wtarget || wpulses > 24 || !p->weaponowned[wtarget]) { wtarget = -1; wphase_btn = 0; return 0; }
-    if (wphase ^= 1) { wphase_btn = 0; return 0; }   /* a release between presses */
-    /* shorter way round through owned weapons */
-    for (w = (cur + 1) % NUMWEAPONS; w != cur; w = (w + 1) % NUMWEAPONS) { if (p->weaponowned[w]) fwd++; if (w == wtarget) break; }
-    for (w = (cur + NUMWEAPONS - 1) % NUMWEAPONS; w != cur; w = (w + NUMWEAPONS - 1) % NUMWEAPONS) { if (p->weaponowned[w]) back++; if (w == wtarget) break; }
-    wpulses++;
-    wphase_btn = (fwd <= back) ? N_WNEXT : N_WPREV;
-    return wphase_btn;
+    if (wsend < 0 && !wgap) {
+        if (!wq_len) return 0;
+        wsend = wq[0];
+        memmove(wq, wq + 1, (size_t)(--wq_len) * sizeof(wq[0]));
+        wphase_tic = x_tics_read;
+    } else if (x_tics_read != wphase_tic) {
+        /* a tic has seen this phase: the request becomes its gap, the gap ends */
+        wphase_tic = x_tics_read;
+        if (wsend >= 0) { wsend = -1; wgap = 1; }
+        else { wgap = 0; return weapon_request(); }
+    }
+    if (wsend < 0) return 0;
+    return (u16)((PAD_WEAPONSEL | ((wsend & 2) ? PAD_A : 0) | ((wsend & 1) ? PAD_B : 0)) >> 16);
 }
 
 /* ------------------------------------------------------------------ pad */
 
+static void net_personal(u16 *b, s8 *turn);
 static u32 prev_keys;
 int ctr_bottom_style;          /* SELECT during play: the touch-screen map's style (c_bottom.c) */
 int ctr_capture_req;           /* L+R+SELECT: send both screens to the log relay (c_main.c) */
@@ -150,8 +182,11 @@ void ctr_build_pad(unsigned k, int cpx, int cpy, int csx, int csy, OSContPad *pa
     int gameplay;
     player_t *p = MP_LocalPlayer();
     s8 sx = 0, sy = 0;
+    int turning = 0;                 /* sx is a turn (C-Stick), not an analog strafe */
 
     prev_keys = k;
+    stick_filter(&cal_circle, &cpx, &cpy);
+    stick_filter(&cal_cstick, &csx, &csy);
     if (ctr_scheme < 0) ctr_scheme = ctr_is_new3ds ? SCHEME_MODERN : SCHEME_PSX;
     gameplay = mp_inlevel && !gamepaused && !MenuCall && p && p->mo && p->mo != &emptymobj;
 
@@ -171,7 +206,7 @@ void ctr_build_pad(unsigned k, int cpx, int cpy, int csx, int csy, OSContPad *pa
         pad->button = (u16)((PAD_TOUCH | PAD_START) >> 16);
         pad->stick_x = TA_BACK;
         pad->stick_y = 0;
-        wtarget = -1;
+        wq_clear();
         return;
     }
 
@@ -189,7 +224,7 @@ void ctr_build_pad(unsigned k, int cpx, int cpy, int csx, int csy, OSContPad *pa
         pad->button = b;
         pad->stick_x = axis80(cpx);
         pad->stick_y = axis80(cpy);
-        wtarget = -1;
+        wq_clear();
         return;
     }
 
@@ -205,6 +240,7 @@ void ctr_build_pad(unsigned k, int cpx, int cpy, int csx, int csy, OSContPad *pa
         if (tx) {
             /* turning with the C-Stick takes the one analog X the N64 pad has: strafe goes digital meanwhile */
             sx = tx;
+            turning = 1;
             if (sxs <= -40) b |= N_STRAFEL;
             if (sxs >= 40) b |= N_STRAFER;
         } else if (sxs) {
@@ -214,10 +250,10 @@ void ctr_build_pad(unsigned k, int cpx, int cpy, int csx, int csy, OSContPad *pa
         if (k & (K_A | K_B | K_L)) b |= N_USE;
         if (k & (K_X | K_R)) b |= N_ATTACK;
         if (k & K_Y) b |= N_RUN;
-        if (kd & K_DUP) group_pressed(0);
-        if (kd & K_DDOWN) group_pressed(1);
-        if (kd & K_DRIGHT) group_pressed(2);
-        if (kd & K_DLEFT) group_pressed(3);
+        if (kd & K_DUP) group_pressed(0);      /* shotguns */
+        if (kd & K_DDOWN) group_pressed(2);    /* rocket launcher / chainsaw */
+        if (kd & K_DRIGHT) group_pressed(1);   /* chaingun / pistol */
+        if (kd & K_DLEFT) group_pressed(3);    /* Unmaker / BFG / plasma */
     } else {
         /* PSX / PSX Alt: D-pad moves and turns, L/R strafe, Circle Pad weapon groups, C-Stick turns,
            A use / B strafe modifier (Alt: swapped), X attack, Y run */
@@ -234,8 +270,9 @@ void ctr_build_pad(unsigned k, int cpx, int cpy, int csx, int csy, OSContPad *pa
         if (ctr_scheme == SCHEME_PSX) { if (k & K_A) b |= N_USE; if (k & K_B) b |= N_STRAFE; }
         else { if (k & K_B) b |= N_USE; if (k & K_A) b |= N_STRAFE; }
         sx = axis80(csx);                   /* C-Stick turns (New 3DS) */
+        turning = 1;
         /* Circle Pad directions as the four weapon-group buttons (a press when the stick is pushed past half) */
-        if (cpy >= 75) g = 0; else if (cpy <= -75) g = 1; else if (cpx >= 75) g = 2; else if (cpx <= -75) g = 3;
+        if (cpy >= 75) g = 0; else if (cpy <= -75) g = 2; else if (cpx >= 75) g = 1; else if (cpx <= -75) g = 3;
         else if (cpx > -40 && cpx < 40 && cpy > -40 && cpy < 40) stick_group = -1;
         if (g >= 0 && g != stick_group) { stick_group = g; group_pressed(g); }
     }
@@ -243,8 +280,31 @@ void ctr_build_pad(unsigned k, int cpx, int cpy, int csx, int csy, OSContPad *pa
     /* dead: any attack/use respawns (the game takes any button) */
     if (p->playerstate == PST_DEAD && (b & N_ATTACK)) b |= N_USE;
 
-    b |= weapon_pulse();
+    net_personal(&b, turning ? &sx : NULL);   /* [3DS] wireless: this console's own autorun and sensitivity */
+    if (p->playerstate == PST_LIVE) {
+        u16 r = weapon_request();
+        if (r) b = (u16)((b & ~(N_WPREV | N_WNEXT)) | r);   /* A/B are the group on a request tic */
+    } else
+        wq_clear();
     pad->button = b;
     pad->stick_x = sx;
     pad->stick_y = sy;
+}
+
+/* [3DS] wireless sessions: this console's own autorun and stick sensitivity, applied to its input before it goes out
+   (the game then uses neutral values for every player, p_user.c / MP_Sensitivity), so each player's settings are
+   their own and never reach another console's simulation */
+static void net_personal(u16 *b, s8 *turn)
+{
+    extern int mp_autorun[MAXPLAYERS], M_SENSITIVITY;
+    if (!I_NetSession() || mp_localplayer < 0 || mp_localplayer >= MAXPLAYERS)
+        return;
+    if (mp_autorun[mp_localplayer])
+        *b ^= N_RUN;
+    if (turn && *turn) {
+        int v = *turn * ((M_SENSITIVITY * 800) / 100 + 233);
+        v = (v + (v >= 0 ? 516 : -516)) / 1033;     /* the game multiplies by 1033 (sensitivity 100) */
+        if (v == 0) v = (*turn > 0) ? 1 : -1;
+        *turn = (s8)v;
+    }
 }

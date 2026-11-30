@@ -851,6 +851,7 @@ void R_RenderPlane(leaf_t *leaf, int numverts, int zpos, int texture, int xpos, 
 
 void R_RenderThings(subsector_t *sub) // 80028248
 {
+    boolean inverted = false;   /* [MP] the inverted combiner is set (an invulnerable player) */
     byte *data;
     byte *src;
     byte *paldata;
@@ -927,6 +928,25 @@ void R_RenderThings(subsector_t *sub) // 80028248
             }
 
             gDPSetPrimColorD64(GFX1++, 0, vissprite_p->sector->lightlevel, thing->alpha);
+
+            {   /* [MP] invulnerable players look inverted to everyone else, flashing as the power runs out like the
+                   holder's own screen does */
+                int inv = thing->player ? thing->player->powers[pw_invulnerability] : 0;
+                boolean want = (inv >= 61 || (inv & 8)) && inv > 0;
+                if (want != inverted)
+                {
+                    gDPPipeSync(GFX1++);
+                    if (want)
+                    {
+                        gDPSetCombineMode(GFX1++, G_CC_D64INV1, G_CC_D64INV2);
+                    }
+                    else
+                    {
+                        gDPSetCombineMode(GFX1++, G_CC_D64COMB07, G_CC_D64COMB08);
+                    }
+                    inverted = want;
+                }
+            }
 
             data = W_CacheLumpNum(lump, PU_CACHE, dec_jag);
 
@@ -1123,6 +1143,11 @@ void R_RenderThings(subsector_t *sub) // 80028248
             vissprite_p = vissprite_p->next;
         }
 
+        if (inverted)
+        {
+            gDPPipeSync(GFX1++);
+            gDPSetCombineMode(GFX1++, G_CC_D64COMB07, G_CC_D64COMB08);
+        }
         globallump = -1;
 
         gDPPipeSync(GFX1++);

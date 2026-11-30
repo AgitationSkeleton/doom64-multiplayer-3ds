@@ -191,9 +191,9 @@ int I_CreatePakFile(void)
  * bytes (what builds before 2026-11-28 read and wrote) while nothing past byte 512 is used; a 512-byte file
  * loads into the front of the image. Old settings layouts (v1-v7) inside the image are migrated by i_settings.c.
  *
- * [3DS] Net game (x_pak_ram_only): there is no EEPROM. Settings decide how pad words are read (bindings, preset,
- * sensitivity) and the multiplayer defaults, so every console must boot with the same ones: the defaults, as
- * with no EEPROM on N64. The host's menu choices are then never saved on the guests either.
+ * [3DS] Net game: the EEPROM stays. i_settings.c loads and saves only each player's own options there (volumes,
+ * brightness, display, FPS, sensitivity, autorun); the multiplayer setup and bindings stay at the defaults on
+ * every console, so the host's menu choices are never saved on the guests.
  */
 #define EEP_SIZE     2048               /* EEPROM 16K: 256 blocks of 8 bytes */
 #define EEP_SIZE_4K  512                /* EEPROM 4K: the file size while the upper part is unused */
@@ -219,7 +219,6 @@ static void eep_load(void)
 
 s32 osEepromProbe(OSMesgQueue *mq)
 {
-    if (pak_ram) return 0;              /* net game: no EEPROM (see above) */
     eep_load();
     return EEPROM_TYPE_16K;
 }
@@ -227,7 +226,7 @@ s32 osEepromProbe(OSMesgQueue *mq)
 s32 osEepromLongRead(OSMesgQueue *mq, u8 address, u8 *buffer, int nbytes)
 {
     int ofs = (int)address * 8;
-    if (pak_ram || nbytes < 0 || ofs + nbytes > EEP_SIZE) return -1;
+    if (nbytes < 0 || ofs + nbytes > EEP_SIZE) return -1;
     eep_load();
     memcpy(buffer, eep + ofs, nbytes);
     return 0;
@@ -236,7 +235,7 @@ s32 osEepromLongRead(OSMesgQueue *mq, u8 address, u8 *buffer, int nbytes)
 s32 osEepromWrite(OSMesgQueue *mq, u8 address, u8 *buffer)
 {
     int ofs = (int)address * 8;         /* u8 block address: 256 blocks, exactly the 16K chip */
-    if (pak_ram || ofs + 8 > EEP_SIZE) return -1;
+    if (ofs + 8 > EEP_SIZE) return -1;
     eep_load();
     if (memcmp(eep + ofs, buffer, 8) != 0) {
         memcpy(eep + ofs, buffer, 8);
@@ -248,7 +247,7 @@ s32 osEepromWrite(OSMesgQueue *mq, u8 address, u8 *buffer)
 void x_eeprom_flush(void)
 {
     int i, size = EEP_SIZE_4K;
-    if (!eep_dirty || pak_ram) return;
+    if (!eep_dirty) return;
     for (i = EEP_SIZE_4K; i < EEP_SIZE; i++)
         if (eep[i]) { size = EEP_SIZE; break; }
     eep_dirty = 0;

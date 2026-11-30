@@ -88,7 +88,7 @@ def dup_to_unmaker(m):
 
 
 def convert_set(cfg, source, d64_wad, outdir=None, d64=None, preview=True, place_starts=True,
-                vis=True, log=print):
+                vis=True, log=print, auto_colors=None):
     """Convert one map set.  Returns metadata dict; writes MAPnn.lmp files, <id>.json,
     <id>_report.txt and previews when outdir is given."""
     cfg = load_set(cfg)
@@ -120,7 +120,9 @@ def convert_set(cfg, source, d64_wad, outdir=None, d64=None, preview=True, place
             log("  %s: not found in source, skipped" % src)
             continue
         pc = PCMap.from_lumps(src, pcmaps[src])
-        conv.opts = {"secret_target": secret or nxt, "dm_only": cfg.get("flags", "dm") == "dm"}
+        conv.opts = {"secret_target": secret or nxt, "dm_only": cfg.get("flags", "dm") == "dm",
+                     # coloured lighting (autolight.py): the set's "auto_colors", or the caller's choice
+                     "auto_colors": cfg.get("auto_colors", False) if auto_colors is None else auto_colors}
         m, rep = conv.convert(pc, num, sky, mus, "MAP%02d" % num)
         # exits: Doom 64 normal exit goes to gamemap+1; route other targets through the secret exit
         for l in m.lines:

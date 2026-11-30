@@ -12,5 +12,6 @@
   "music_offset": 3,
   "sky_pool": [3, 1, 6, 4, 10, 2, 11, 5, 9, 8, 7],
   "sky_stride": 1,
+  "auto_colors": true,
   "overrides": {}
 }

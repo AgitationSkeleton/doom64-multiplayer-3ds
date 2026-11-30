@@ -448,6 +448,7 @@ void P_FireWeapon (player_t *player) // 8001B7CC
 	if (!P_CheckAmmo (player))
 		return;
 
+	MP_SpawnProtectEnd(player, false); /* [MP] firing ends Spawn Protection */
 	P_SetMobjState (player->mo, S_006/*S_PLAY_ATK1*/);
 
 	player->psprites[ps_weapon].sx = WEAPONX;

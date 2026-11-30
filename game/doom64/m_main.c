@@ -145,6 +145,31 @@ menuitem_t Menu_Title[TITLEITEMS] =
     { 11, 115, 220 },   // Options
 };
 #endif
+#ifdef MENU_NETLOBBY
+/* [3DS] the title menu in a wireless session: no New Game or Load Game (a session plays multiplayer only) */
+#define TITLENETITEMS 3
+menuitem_t Menu_TitleNet[TITLENETITEMS] =
+{
+#if M_MENUONTOP
+    { 51, 115, 188 },   // Multiplayer [MP]
+    { 52, 115, 205 },   // Local Wireless (leave the session)
+    { 11, 115, 222 },   // Options
+#else
+    { 51, 115, 96 },    // Multiplayer
+    { 52, 115, 114},    // Local Wireless (leave the session)
+    { 11, 115, 132},    // Options
+#endif
+};
+#define M_ISTITLE(m)     ((m) == Menu_Title || (m) == Menu_TitleNet)
+#define M_TITLEMENU()    (I_NetSession() ? Menu_TitleNet : Menu_Title)
+#define M_TITLEITEMS()   (I_NetSession() ? TITLENETITEMS : TITLEITEMS)
+#define M_TITLEMP()      (I_NetSession() ? 0 : TITLE_MULTIPLAYER)
+#else
+#define M_ISTITLE(m)     ((m) == Menu_Title)
+#define M_TITLEMENU()    Menu_Title
+#define M_TITLEITEMS()   TITLEITEMS
+#endif
+
 #ifdef PAD_FIXEDLAYOUT
 /* [3DS] Options > Controls: the console's control scheme and autorun (single player and multiplayer) */
 menuitem_t Menu_Controls[3] =
@@ -508,10 +533,10 @@ int M_RunTitle(void) // 80007630
     startskill = sk_easy;
     startmap = 1;
     MenuIdx = 0;
-    MenuItem = Menu_Title;
+    MenuItem = M_TITLEMENU();
     MenuCall = M_MenuTitleDrawer;
     text_alpha = 0;
-    itemlines = TITLEITEMS;
+    itemlines = M_TITLEITEMS();
     cursorpos = 0;
     last_ticon = 0;
     mp_startgame = false;
@@ -786,7 +811,7 @@ void M_MenuGameDrawer(void) // 80007C48
 
         if (M_MENUONTOP)
         {
-            if (MenuItem != Menu_Title) {
+            if (!M_ISTITLE(MenuItem)) {
                 M_DrawOverlay(0, 0, 320, 240, 96);
             }
 
@@ -809,6 +834,17 @@ extern int gobalcheats; // [GEC]
 #define XPAD_MENU_OK    (PAD_RIGHT_C|PAD_Z_TRIG)
 #endif
 
+#ifdef MENU_NETLOBBY
+/* [3DS] Wireless sessions: the pause menu is shared (every console runs it from the pausing player's input, so the
+   consoles stay in step), but the settings in it are each console's own. A setting changes only on the pausing
+   player's console; the others run the same menu without touching theirs (and show "Paused" instead of it,
+   c_bottom.c). Breaking out of a setting's case ends the tic exactly as the case would have (ga_nothing), so the
+   menu state stays the same everywhere. */
+#define M_MINE() (!I_NetSession() || menuplayer == mp_localplayer)
+#else
+#define M_MINE() true
+#endif
+
 int M_MenuTicker(void) // 80007E0C
 {
     unsigned int buttons, oldbuttons;
@@ -824,10 +860,10 @@ int M_MenuTicker(void) // 80007E0C
 
 #ifdef MENU_NETLOBBY
     /* [3DS] a network session has just started (the game restarted for it): straight to the Multiplayer menu */
-    if (MenuItem == Menu_Title && I_NetFreshSession())
+    if (M_ISTITLE(MenuItem) && I_NetFreshSession())
     {
         I_NetFreshDone();
-        cursorpos = TITLE_MULTIPLAYER;
+        cursorpos = M_TITLEMP();
         return M_MultiplayerMenu();
     }
 #endif
@@ -872,7 +908,7 @@ int M_MenuTicker(void) // 80007E0C
         last_ticon = ticon;
 
     /* exit menu if time out */
-    if ((MenuItem == Menu_Title) && ((ticon - last_ticon) >= 900)) // 30 * TICRATE
+    if ((M_ISTITLE(MenuItem)) && ((ticon - last_ticon) >= 900)) // 30 * TICRATE
     {
         exit = ga_timeout;
     }
@@ -916,7 +952,7 @@ int M_MenuTicker(void) // 80007E0C
         if ((buttons & PAD_START) && !(oldticbuttons[menuplayer] & PAD_START))
 #endif
         {
-            if ((MenuItem == Menu_Title) ||
+            if ((M_ISTITLE(MenuItem)) ||
                 (MenuItem == Menu_ControllerPakBad) ||
                 (MenuItem == Menu_CreateNote) ||
                 (MenuItem == Menu_ControllerPakFull))
@@ -1093,6 +1129,7 @@ int M_MenuTicker(void) // 80007E0C
                     break;
 
                 case 7: // Music Volume
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (buttons & PAD_RIGHT)
                     {
                         MusVolume += 1;
@@ -1130,6 +1167,7 @@ int M_MenuTicker(void) // 80007E0C
                     break;
 
                 case 8: // Sound Volume
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (buttons & PAD_RIGHT)
                     {
                         SfxVolume += 1;
@@ -1167,6 +1205,7 @@ int M_MenuTicker(void) // 80007E0C
                     break;
 
                 case 9: // Brightness
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (buttons & PAD_RIGHT)
                     {
                         brightness += 1;
@@ -1223,7 +1262,8 @@ int M_MenuTicker(void) // 80007E0C
                         cursorpos = 0;
 
                         exit = MiniLoop(M_FadeInStart, M_FadeOutStart, M_MenuTicker, M_MenuGameDrawer);
-                        I_SaveSettings(); // [MP] options/bindings to the cartridge EEPROM
+                        if (M_MINE())
+                            I_SaveSettings(); // [MP] options/bindings to the cartridge EEPROM
                         M_RestoreMenuData((exit == ga_exit));
 
                         if (exit == ga_exit)
@@ -1234,6 +1274,7 @@ int M_MenuTicker(void) // 80007E0C
                     break;
 
                 case 12: // Default Volume
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (truebuttons)
                     {
                         S_StartSound(NULL, sfx_switch2);
@@ -1249,6 +1290,7 @@ int M_MenuTicker(void) // 80007E0C
                     break;
 
                 case 13: // Default Display
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (truebuttons)
                     {
                         S_StartSound(NULL, sfx_switch2);
@@ -1298,8 +1340,8 @@ int M_MenuTicker(void) // 80007E0C
                         {
                             /* [3DS] Back on the skill menu returns to the title menu (Start used to begin the game) */
                             m_menuback = false;
-                            MenuItem = Menu_Title;
-                            itemlines = TITLEITEMS;
+                            MenuItem = M_TITLEMENU();
+                            itemlines = M_TITLEITEMS();
                             MenuCall = M_MenuTitleDrawer;
                             cursorpos = 0;
                             M_FadeInStart();
@@ -1323,13 +1365,15 @@ int M_MenuTicker(void) // 80007E0C
                         MenuCall = M_MenuTitleDrawer;
                         cursorpos = 0;
                         MiniLoop(M_FadeInStart, M_FadeOutStart, M_MenuTicker, M_MenuGameDrawer);
-                        I_SaveSettings();
+                        if (M_MINE())
+                            I_SaveSettings();
                         M_RestoreMenuData(true);
                         return ga_nothing;
                     }
                     break;
 
                 case 58: // Scheme [3DS]: the platform's control scheme
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (truebuttons || ((buttons & (PAD_LEFT|PAD_RIGHT)) && !(oldbuttons & (PAD_LEFT|PAD_RIGHT))))
                     {
                         I_PadSchemeCycle((buttons & PAD_LEFT) ? -1 : 1);
@@ -1339,6 +1383,7 @@ int M_MenuTicker(void) // 80007E0C
                     break;
 
                 case 59: // Autorun [3DS]: the menu player's, in single player and multiplayer
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (truebuttons || ((buttons & (PAD_LEFT|PAD_RIGHT)) && !(oldbuttons & (PAD_LEFT|PAD_RIGHT))))
                     {
                         int on = !(MP_ACTIVE() ? mp_autorun[menuplayer] : sp_autorun);
@@ -1673,6 +1718,7 @@ int M_MenuTicker(void) // 80007E0C
                     break;
 
                 case 33: // Messages
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (truebuttons)
                     {
                         S_StartSound(NULL, sfx_switch2);
@@ -1681,6 +1727,7 @@ int M_MenuTicker(void) // 80007E0C
                     break;
 
                 case 34: // Status Bar
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (truebuttons)
                     {
                         S_StartSound(NULL, sfx_switch2);
@@ -1690,6 +1737,7 @@ int M_MenuTicker(void) // 80007E0C
 
 #ifdef MENU_TOUCH
                 case 62: // Blood [3DS]: red or green, the platform's setting
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (truebuttons || ((buttons & (PAD_LEFT|PAD_RIGHT)) && !(oldbuttons & (PAD_LEFT|PAD_RIGHT))))
                     {
                         S_StartSound(NULL, sfx_switch2);
@@ -1701,6 +1749,7 @@ int M_MenuTicker(void) // 80007E0C
 
 #ifdef WIDEVIEW
                 case 61: // Widescreen [3DS]: the platform's setting
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (truebuttons || ((buttons & (PAD_LEFT|PAD_RIGHT)) && !(oldbuttons & (PAD_LEFT|PAD_RIGHT))))
                     {
                         S_StartSound(NULL, sfx_switch2);
@@ -1711,6 +1760,7 @@ int M_MenuTicker(void) // 80007E0C
 #endif
 
                 case 60: // Show FPS [3DS]
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (truebuttons || ((buttons & (PAD_LEFT|PAD_RIGHT)) && !(oldbuttons & (PAD_LEFT|PAD_RIGHT))))
                     {
                         S_StartSound(NULL, sfx_switch2);
@@ -1816,6 +1866,7 @@ int M_MenuTicker(void) // 80007E0C
                     break;
 
                 case 42: // Default Sensitivity
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (truebuttons)
                     {
                         S_StartSound(NULL, sfx_switch2);
@@ -1824,6 +1875,7 @@ int M_MenuTicker(void) // 80007E0C
                     break;
 
                 case 43: // Sensitivity
+                    if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (buttons & PAD_RIGHT)
                     {
                         M_SENSITIVITY += 1;
@@ -2023,14 +2075,23 @@ void M_MenuTitleDrawer(void) // 80008E7C
     {
         ST_DrawString(-1, 20, "Local Wireless", text_alpha | 0xc0000000);
     }
-    else if (MenuItem == Menu_Title && I_NetSession())
+    else if (M_ISTITLE(MenuItem) && I_NetSession())
     {
         char buf[40];
         sprintf(buf, "Wireless game: %d consoles", I_NetConsoles());
+#if M_MENUONTOP
 #ifdef SAVEGAMES
         ST_Message(80, 136, buf, text_alpha | 0xffffff00); /* above the 5-row menu */
 #else
         ST_Message(80, 146, buf, text_alpha | 0xffffff00);
+#endif
+#else
+        {   /* touch screen: the menu column is rows 78..166, so above it, centred */
+            int len = 0;
+            while (buf[len])
+                len++;
+            ST_Message((SCREEN_WD - len * 8) / 2, 56, buf, text_alpha | 0xffffff00);
+        }
 #endif
     }
 #endif
@@ -3004,7 +3065,9 @@ int M_CenterDisplayTicker(void) // 8000B4C4
 
     if ((buttons == oldbuttons) || !(buttons & PAD_START))
     {
-        if (buttons & PAD_LEFT)
+        if (!M_MINE())
+            ;   /* [3DS] another console's pause menu */
+        else if (buttons & PAD_LEFT)
         {
             Display_X -= 1;
             if (Display_X < -16)
@@ -3017,7 +3080,9 @@ int M_CenterDisplayTicker(void) // 8000B4C4
                 Display_X = 24;
         }
 
-        if (buttons & PAD_UP)
+        if (!M_MINE())
+            ;
+        else if (buttons & PAD_UP)
         {
             Display_Y -= 1;
             if (Display_Y < -20)

@@ -104,7 +104,8 @@ static void CTF_Announce(void)
 
 static void CTF_PlayerText(char *buf, int p)
 {
-    sprintf(buf, "%cPlayer %d%c", (MP_Team(p) == 0) ? MSG_RED : MSG_BLUE, p + 1, MSG_WHITE);
+    /* [3DS] MP_PlayerName: a human's console profile name; otherwise "Player 1"... as before */
+    sprintf(buf, "%c%.12s%c", (MP_Team(p) == 0) ? MSG_RED : MSG_BLUE, MP_PlayerName(p), MSG_WHITE);
 }
 
 static void CTF_FlagText(char *buf, int t)
@@ -164,6 +165,64 @@ static void CTF_ReturnHome(int t)
 }
 
 /*------------------------------------------------------------------------------------------------------------ */
+/* Per-map CTF overrides (LIMEWAR maps built for deathmatch). Bases: the automatic choice puts red where the map's
+   own colours say blue, so the two are swapped. Items: Dwayne Go's berserk becomes a second Unmaker, matching the
+   one the converter made from its twin, and the exit rooms' items go (Dwayne Go: the chaingun, its clips and the
+   stimpack; Too Far: the shotgun, backpack, berserk and armor bonuses), since only one base can reach each. */
+typedef struct
+{
+    short map;
+    short x1, y1, x2, y2;   /* map units: items inside are removed (x1 > x2: none) */
+    short bx, by;           /* an item here becomes an Unmaker (bx == 0 && by == 0: none) */
+    boolean swapbases;
+} ctfoverride_t;
+
+static const ctfoverride_t ctf_overrides[] =
+{
+    { 42, -600, 1230, -400, 1350, -768, 768, true },    /* Dwayne Go: exit room (sectors 54, 55) */
+    { 44,  480, 1030,  640, 1160,    0,   0, true },    /* Too Far: exit room (sector 102) */
+};
+
+static const ctfoverride_t *CTF_Override(void)
+{
+    int i;
+    for (i = 0; i < (int)(sizeof(ctf_overrides) / sizeof(ctf_overrides[0])); i++)
+        if (ctf_overrides[i].map == gamemap)
+            return &ctf_overrides[i];
+    return NULL;
+}
+
+/* P_SpawnPlayer, before the Full Randomizer (it then works on the CTF layout) */
+void CTF_MapOverrides(void)
+{
+    const ctfoverride_t *o;
+    mobj_t *mo, *next, *u;
+    int x, y;
+
+    if (!MP_CTF() || !(o = CTF_Override()))
+        return;
+    for (mo = mobjhead.next; mo != &mobjhead; mo = next)
+    {
+        next = mo->next;
+        if (!(mo->flags & MF_SPECIAL))
+            continue;
+        x = mo->x >> FRACBITS;
+        y = mo->y >> FRACBITS;
+        if (x >= o->x1 && x <= o->x2 && y >= o->y1 && y <= o->y2)
+        {
+            P_RemoveMobj(mo);
+            continue;
+        }
+        if ((o->bx || o->by) && x == o->bx && y == o->by && mo->type != MT_WEAP_LCARBINE)
+        {
+            u = P_SpawnMobj(mo->x, mo->y, ONFLOORZ, MT_WEAP_LCARBINE);
+            u->angle = mo->angle;
+            P_RemoveMobj(mo);
+        }
+    }
+}
+
+/*------------------------------------------------------------------------------------------------------------ */
 /* level setup (P_SpawnPlayer, before the players): bases, start teams, flags */
 
 void CTF_LevelSetup(void)
@@ -210,6 +269,13 @@ void CTF_LevelSetup(void)
                 b = j;
             }
         }
+
+    if (CTF_Override() && CTF_Override()->swapbases)
+    {
+        i = a;
+        a = b;
+        b = i;
+    }
 
     /* every start joins the nearer base */
     for (i = 0; i < n; i++)

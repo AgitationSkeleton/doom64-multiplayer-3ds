@@ -85,6 +85,18 @@ static void button(int x0, int y0, int x1, int y1, const char *label, int lit)
 /* the menu on the touch screen: the game's own menu drawer, plus markers for the rows a finger can step */
 static void draw_menu(void)
 {
+    extern boolean gamepaused;
+    extern int menuplayer;
+    if (I_NetSession() && gamepaused && menuplayer != mp_localplayer) {
+        /* another console's pause menu (shared, but its settings are that player's own): only who paused */
+        char line[48];
+        line[0] = 0;
+        strncat(line, MP_PlayerName(menuplayer), 20);
+        strcat(line, " is in the menu");
+        ST_DrawString(-1, 96, "Paused", text_alpha | 0xc0000000);
+        text((SCREEN_WD - (int)strlen(line) * 8) / 2, 124, line, 0xc0c0c0ff);
+        return;
+    }
     MenuCall();
 }
 

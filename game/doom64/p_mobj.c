@@ -237,6 +237,7 @@ mobj_t *P_SpawnMapThing (mapthing_t *mthing) // 80018C24
 
 void P_SpawnPlayer(/*mapthing_t *mthing*/) // 80018F94
 {
+	CTF_MapOverrides(); // [MP] Capture the Flag: per-map item changes (mp_ctf.c), before the randomizer
 	MU_LevelSetup(); // [MP] Mutator: Full Randomizer (mp_mutator.c), before the trigger fixes look at the things
 	CTF_LevelSetup(); // [MP] Capture the Flag: bases, start teams, flags (mp_ctf.c)
 	DM_LevelSetup(); // [MP] deathmatch trigger fixes (p_dmfix.c); before the bots build their route graph
@@ -271,6 +272,8 @@ void P_SpawnPlayerAt(int playernum, mapthing_t *spot)
         p->itemcount = 0;
     }
 	DM_GiveKeys(p); // [MP] deathmatch: all six keys on every spawn
+	MP_CoopRestore(p); // [MP] co-op: the demon keys found this game
+	MP_SpawnProtect(p); // [MP] Spawn Protection DM flag
 	MU_PlayerLoadout(p); // [MP] Mutator: its weapons only
 
 	x = spot->x << FRACBITS;

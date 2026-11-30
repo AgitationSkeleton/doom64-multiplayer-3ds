@@ -7,6 +7,44 @@ Each section becomes the notes of its GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-29
+
+First full release. Local wireless play is now tested on hardware (a 2DS XL hosting a 3DS XL).
+
+### Added
+
+- Kill messages (obituaries) in the message line, in ZDoom's wording ("%k unmade %o" for the Unmaker), with player
+  names in their player or team colour. They take priority over item pickup messages; Capture the Flag events take
+  priority over them.
+- Spawn Protection DM flag: off by default, up to 10 seconds; it ends when the player fires.
+- Co-op: keys are shared with everyone when picked up, and the demon keys stay for the rest of the play session.
+- Capture the Flag on the LIMEWAR maps Dwayne Go and Too Far: the bases are swapped so each team starts at its own
+  colour; on Dwayne Go the berserk becomes a second Unmaker and the exit room's items are removed, and on Too Far the
+  exit room is emptied for symmetry.
+- LIMEWAR has coloured lighting where its own textures show a coloured light source (lava, nukage, coloured light
+  fixtures, fire and flesh walls).
+- Invulnerable players are drawn inverted in third person.
+- Your own automap arrow is in your player or team colour in multiplayer (green in the campaign, as before).
+
+### Changed
+
+- Local wireless: the pause menu is still shared (the player who paused drives it), but the options in it are that
+  player's own and change only on their console; the other consoles show "NAME is in the menu". Autorun and stick
+  sensitivity are applied per console. Each player's options are loaded and saved on their own console in a wireless
+  game too, and the control scheme can be changed there.
+- Local wireless: the main menu in a session offers Multiplayer, Local Wireless (leave) and Options; New Game and
+  Load Game are single-console only.
+- D-pad weapon switching selects the weapon group directly.
+
+### Fixed
+
+- Closing the lid (or the HOME menu) no longer makes the game race afterwards to catch up.
+- Player names are used everywhere: deathmatch scores, intermissions and Capture the Flag messages.
+- Circle Pad and C-Stick drift: the sticks re-centre themselves at rest and use a round dead zone.
+- Quitting a wireless game to the menu now ends the session; the menu no longer locks up with the lobby text behind
+  it.
+- Weapon switching with the D-pad no longer skips to the fist or re-selects the same weapon.
+
 ## [1.0.0-beta.1] - 2026-11-29
 
 First public pre-release: the Doom 64 Splitscreen multiplayer mod on the Nintendo 3DS. Bring your own Doom 64 (USA)

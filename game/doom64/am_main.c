@@ -418,7 +418,17 @@ void AM_Drawer (void) // 800009AC
     }
 
 	/* SHOW PLAYERS */
-    AM_DrawThings(p->mo->x, p->mo->y, p->mo->angle, am_plycolor << 16 | 0xff);
+    if (MP_ACTIVE())
+    {   /* [MP] the view's own arrow in its player's colour (team colour in team modes), pulsing like the green one;
+           the single-player campaign keeps the green */
+        int c = MP_PlayerColor((int)(p - players));
+        int r = ((c >> 24) & 0xff) * am_plycolor / 255;
+        int g = ((c >> 16) & 0xff) * am_plycolor / 255;
+        int b = ((c >> 8) & 0xff) * am_plycolor / 255;
+        AM_DrawThings(p->mo->x, p->mo->y, p->mo->angle, (r << 24) | (g << 16) | (b << 8) | 0xff);
+    }
+    else
+        AM_DrawThings(p->mo->x, p->mo->y, p->mo->angle, am_plycolor << 16 | 0xff);
 
     if (p->automapflags & AF_LINES)
     {

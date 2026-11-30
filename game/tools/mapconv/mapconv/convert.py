@@ -440,7 +440,7 @@ class Converter:
             ci = color_index(level, tint)
             sec = Sector(s.floorh, s.ceilh, fp, cp, [ci] * 5, special, s.tag, flags)
             m.sectors.append(sec)
-            secinfo.append({"liquid": liquid})
+            secinfo.append({"liquid": liquid, "sky": bool(cinfo.get("sky")), "level": level})
 
         # -------- sidedefs
         for sd in sides:
@@ -550,6 +550,8 @@ class Converter:
                                  "type %d (%d,%d)->(%d,%d)" % (tp, a[0], a[1], b[0], b[1]) for tp, a, b, _g in props)))
         self.fix_teleports(pc, m, rep)
         m.macros = macros
+        if self.opts.get("auto_colors") and not tagcolors:
+            self.auto_colors(pc, m, verts, lines, sides, secinfo, lights, rep)
         m.lights = [Light(r, g, b, 255, 0) for (r, g, b), i in sorted(lights.items(), key=lambda kv: kv[1])]
 
         # -------- BSP + lumps
@@ -557,6 +559,39 @@ class Converter:
         return m, rep
 
     # ------------------------------------------------------------------ geometry
+    def auto_colors(self, pc, m, verts, lines, sides, secinfo, lights, rep):
+        """Optional coloured lighting where the PC map shows a coloured light source (autolight.py)."""
+        from . import autolight
+        out, blend, notes = autolight.plan(pc, verts, lines, sides, [x["liquid"] for x in secinfo],
+                                           [x["sky"] for x in secinfo])
+
+        def index(rgb):
+            if rgb not in lights:
+                lights[rgb] = len(lights)
+            return 256 + lights[rgb]
+
+        n = 0
+        for si, slots in enumerate(out):
+            if not slots or si >= len(m.sectors):
+                continue
+            level = secinfo[si]["level"]
+            cols = m.sectors[si].colors
+            for k, v in enumerate(slots):
+                if v is not None:
+                    cols[k] = index(autolight.mix(level, v[0], v[1]))
+            n += 1
+        nb = 0
+        for nl, l in zip(m.lines, lines):
+            for sn in (l.side0, l.side1):
+                if sn >= 0 and sides[sn].sector in blend:
+                    nl.flags |= N.ML_BLENDING
+                    nb += 1
+                    break
+        if n:
+            rep.fixes.append("coloured lighting: %d sector(s) in %d room(s) (%d glowing floors, %d coloured lights, "
+                             "%d coloured surroundings), %d line(s) blend wall colours"
+                             % (n, notes["rooms"], notes["glow"], notes["light"], notes["ambient"], nb))
+
     def prefix_geometry(self, pc, verts, rep):
         """Split linedefs longer than the seg length limit; centre map if out of int16 range."""
         lines = [l for l in pc.lines]

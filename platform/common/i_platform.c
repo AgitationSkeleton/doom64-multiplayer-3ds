@@ -415,7 +415,13 @@ void I_DrawFrame(void)
         vsync = drawsync2 + 2;
     else if (x_fixed_step)
         vsync = drawsync2 + x_min_vbls;
-    if (vsync - drawsync2 > 30) vsync = drawsync2 + 30;     /* long hitch (load): don't count it */
+    if (vsync - drawsync2 > 30) {
+        /* long hitch (load, lid closed, HOME menu): don't count it. Move the clock base forward too, or every
+           later frame is still behind the clock: none of them waits, each runs 4 tics, and the game races until
+           it has made the lost time up. */
+        clock_base += (u64)(vsync - drawsync2 - 30) * 1000000 / 60;
+        vsync = drawsync2 + 30;
+    }
     drawsync1 = vsync - drawsync2;
     drawsync2 = vsync;
 

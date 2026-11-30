@@ -344,6 +344,8 @@ void net_game_begin(void)
     extern void x_pak_ram_only(void);
     I_LockstepTics = net_lockstep_tics;
     mp_localplayer = net_slot();
+    if (mp_localplayer > 0 && mp_localplayer < MAXPLAYERS)
+        mp_autorun[mp_localplayer] = mp_autorun[0];   /* this console's autorun (Bot Match player 1's) for its slot */
     gamepad_bit_pattern = (u8)net_present_mask();
     x_pak_ram_only();   /* identical empty Controller Pak on every console */
     plat_log("net: game begins, local player %d", mp_localplayer);
