@@ -45,17 +45,20 @@ def main():
     if os.path.getmtime(slim) < os.path.getmtime(elf):
         raise SystemExit("the Slim CIA is older than the ELF: rebuild with scripts/build_3ds.ps1")
 
+    # the tree's state before this writes the engine files (the previous engine is tracked: it would read as a change)
+    build = git("describe", "--always", "--dirty") + "-" + git("rev-parse", "--short", "HEAD", cwd=os.path.join(ROOT, "game"))
+    dirty = bool(git("status", "--porcelain", "--untracked-files=no"))
+
     os.makedirs(OUT, exist_ok=True)
     tool = os.path.join(a.devkitpro, "tools", "bin", "3dsxtool" + (".exe" if os.name == "nt" else ""))
     subprocess.check_call([tool, elf, os.path.join(OUT, "engine.3dsx"),
                            "--smdh=" + os.path.join(ROOT, "build", "3ds", "d64mp.smdh")])
     shutil.copyfile(slim, os.path.join(OUT, "engine.cia"))
 
-    build = git("describe", "--always", "--dirty") + "-" + git("rev-parse", "--short", "HEAD", cwd=os.path.join(ROOT, "game"))
     sha = {n: hashlib.sha256(open(os.path.join(OUT, n), "rb").read()).hexdigest() for n in ("engine.3dsx", "engine.cia")}
     manifest = {"build": build, "variant": variant,
                 "source": git("rev-parse", "HEAD"),
-                "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
+                "dirty": dirty,
                 "sha256": sha}
     with open(os.path.join(OUT, "manifest.json"), "w", newline="\n") as f:
         json.dump(manifest, f, indent=2)
