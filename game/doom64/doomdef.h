@@ -1421,11 +1421,17 @@ void I_WideViewToggle(void);
 /* a tagged no-op in the display list: the platform's interpreter draws the 3D view between WIDE1 and WIDE0 at 5:3 */
 #define R_WIDEMARK(on) { GFX1->words.w0 = (u32)G_NOOP << 24; GFX1->words.w1 = (on) ? 0x57494431 : 0x57494430; GFX1++; }
 void M_MPScoreboard(void);
-/* [3DS] Display > Blood: red or green (as Doom 64 EX offers); rendering only, kept by the platform */
-int  I_GreenBlood(void);
-void I_GreenBloodToggle(void);
 #else
 #define M_TOUCHRECT(i, x0, y0, x1, y1, k)
+#endif
+/* Display > Blood: red or green (as Doom 64 EX offers); rendering only, kept by the platform. The 3DS (MENU_TOUCH)
+   and the Xbox (MENU_BLOOD) offer it. */
+#if defined(MENU_TOUCH) && !defined(MENU_BLOOD)
+#define MENU_BLOOD
+#endif
+#ifdef MENU_BLOOD
+int  I_GreenBlood(void);
+void I_GreenBloodToggle(void);
 #endif
 /* [3DS] stereoscopic 3D (STEREO3D ports): a tagged no-op telling the platform's interpreter the depth layer of what
    follows: the world (per-vertex depth), the sky (at infinity), the weapon, a backdrop picture behind the text drawn

@@ -17,6 +17,11 @@ boolean am_maponly;     /* [3DS] AM_Drawer for the touch screen: no messages or 
 
 fixed_t am_box[4]; // 80063110
 int am_plycolor;    // 80063120
+
+/* [MP] N64 splitscreen: the line map's lines drawn as thin triangles. The original switches the frame's microcode
+   to L3DEX for it, and in splitscreen the frame holds every view: one player's line map turned the others' worlds
+   into wireframe. The ports draw lines and triangles alike whatever the microcode, so they keep real lines. */
+static boolean am_trilines;
 int am_plyblink;    // 80063124
 
 void AM_DrawSubsectors(player_t *player);
@@ -344,6 +349,12 @@ void AM_Drawer (void) // 800009AC
     MTX1->m[3][3] = ((ypos << 16) & 0xffff0000);
     MTX1+=1;
 
+#ifdef _ULTRA64
+    am_trilines = (MP_NumViews() > 1);
+#else
+    am_trilines = false;
+#endif
+
     if (p->automapflags & AF_LINES)
     {
         AM_DrawLine(p);
@@ -376,7 +387,7 @@ void AM_Drawer (void) // 800009AC
 
             AM_DrawThings(mo->x, mo->y, mo->angle, color);
 
-            if (p->automapflags & AF_LINES)
+            if ((p->automapflags & AF_LINES) && !am_trilines)
             {
                 gSPLine3D(GFX1++, 0, 1, 0 /*flag*/);
                 gSPLine3D(GFX1++, 1, 2, 0 /*flag*/);
@@ -404,7 +415,7 @@ void AM_Drawer (void) // 800009AC
             I_CheckGFX();
             AM_DrawThings(mo->x, mo->y, mo->angle, MP_PlayerColor(i) | 0xff);
 
-            if (p->automapflags & AF_LINES)
+            if ((p->automapflags & AF_LINES) && !am_trilines)
             {
                 gSPLine3D(GFX1++, 0, 1, 0 /*flag*/);
                 gSPLine3D(GFX1++, 1, 2, 0 /*flag*/);
@@ -430,7 +441,7 @@ void AM_Drawer (void) // 800009AC
     else
         AM_DrawThings(p->mo->x, p->mo->y, p->mo->angle, am_plycolor << 16 | 0xff);
 
-    if (p->automapflags & AF_LINES)
+    if ((p->automapflags & AF_LINES) && !am_trilines)
     {
         gSPLine3D(GFX1++, 0, 1, 0 /*flag*/);
         gSPLine3D(GFX1++, 1, 2, 0 /*flag*/);
@@ -544,8 +555,23 @@ void AM_DrawLine(player_t *player) // 800014C8
     line_t *l;
     int i, color;
 
-    vid_task->t.ucode = (u64 *) gspL3DEX_fifoTextStart;
-    vid_task->t.ucode_data = (u64 *) gspL3DEX_fifoDataStart;
+    int hw = 0;
+
+    if (am_trilines)
+    {
+        /* half the line's width in map units, about two thirds of a pixel: the camera is automapscale above the
+           map, and the view's height spans 2 * tan(vertical half angle) of that (the frustums in R_Init: 6, 3 or
+           9 eighths for the normal, wide and tall views) */
+        int t8 = (mp_viewproj == 1) ? 3 : (mp_viewproj == 2) ? 9 : 6;
+        hw = (player->automapscale * t8) / (6 * (vp_h > 0 ? vp_h : 1));
+        if (hw < 1)
+            hw = 1;
+    }
+    else
+    {
+        vid_task->t.ucode = (u64 *) gspL3DEX_fifoTextStart;
+        vid_task->t.ucode_data = (u64 *) gspL3DEX_fifoDataStart;
+    }
 
     gDPPipeSync(GFX1++);
     gDPSetCycleType(GFX1++, G_CYC_1CYCLE);
@@ -561,7 +587,15 @@ void AM_DrawLine(player_t *player) // 800014C8
         gDPSetTextureFilter(GFX1++, G_TF_BILERP); // <- Bilinear texture
     }
 
-    gDPSetRenderMode(GFX1++,G_RM_AA_XLU_LINE,G_RM_AA_XLU_LINE2);
+#ifdef _ULTRA64
+    if (am_trilines) {
+        gDPSetRenderMode(GFX1++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
+    }
+    else
+#endif
+    {
+        gDPSetRenderMode(GFX1++,G_RM_AA_XLU_LINE,G_RM_AA_XLU_LINE2);
+    }
     gDPSetCombineMode(GFX1++, G_CC_D64COMB02, G_CC_D64COMB02);
 
     l = lines;
@@ -587,6 +621,36 @@ void AM_DrawLine(player_t *player) // 800014C8
                 color = COLOR_YELLOW;
             else if (!(l->flags & ML_TWOSIDED)) /* ONE-SIDED LINE */
                 color = COLOR_RED;
+
+            if (am_trilines)
+            {
+                /* a quad hw either side of the line */
+                int x1 = l->v1->x >> FRACBITS, y1 = l->v1->y >> FRACBITS;
+                int x2 = l->v2->x >> FRACBITS, y2 = l->v2->y >> FRACBITS;
+                int dx = x2 - x1, dy = y2 - y1;
+                int len = P_AproxDistance(dx << FRACBITS, dy << FRACBITS) >> FRACBITS;
+                int nx, ny;
+
+                if (len < 1)
+                    len = 1;
+                nx = (-dy * hw) / len;
+                ny = ( dx * hw) / len;
+                if (nx == 0 && ny == 0)
+                    nx = hw;
+
+                gSPVertex(GFX1++, (VTX1), 4, 0);
+                gSP2Triangles(GFX1++, 0, 1, 2, 0, 0, 2, 3, 0);
+
+                VTX1[0].v.ob[0] = x1 + nx;  VTX1[0].v.ob[2] = -(y1 + ny);
+                VTX1[1].v.ob[0] = x1 - nx;  VTX1[1].v.ob[2] = -(y1 - ny);
+                VTX1[2].v.ob[0] = x2 - nx;  VTX1[2].v.ob[2] = -(y2 - ny);
+                VTX1[3].v.ob[0] = x2 + nx;  VTX1[3].v.ob[2] = -(y2 + ny);
+                VTX1[0].v.ob[1] = VTX1[1].v.ob[1] = VTX1[2].v.ob[1] = VTX1[3].v.ob[1] = 0;
+                *(int *)VTX1[0].v.cn = *(int *)VTX1[1].v.cn = *(int *)VTX1[2].v.cn = *(int *)VTX1[3].v.cn = color;
+
+                VTX1 += 4;
+                continue;
+            }
 
             gSPVertex(GFX1++, (VTX1), 2, 0);
             gSPLine3D(GFX1++, 0, 1, 0);

@@ -257,6 +257,7 @@ extern	int		maxammo[NUMAMMO];
 extern	int		clipammo[NUMAMMO];
 
 void P_TouchSpecialThing (mobj_t *special, mobj_t *toucher);
+boolean P_UselessSpecial(player_t *player, mobj_t *special); /* [MP] */
 
 void P_DamageMobj (mobj_t *target, mobj_t *inflictor, mobj_t *source, int damage);
 

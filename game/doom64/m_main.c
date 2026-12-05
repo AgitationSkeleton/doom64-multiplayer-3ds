@@ -8,6 +8,11 @@
 //intermission
 int DrawerStatus;
 
+#ifdef MENU_EXITDASH
+static boolean m_exitdash;    /* [Xbox] the Yes/No screen is Exit to Dash?, not Quit Game? */
+void I_ExitToDashboard(void); /* platform: save what is open and leave to the dashboard */
+#endif
+
 #define CT_TXT00	"default: %d"
 #define CT_TXT01	"right"
 #define CT_TXT02	"left"
@@ -94,6 +99,7 @@ char *ControlText[] =   //8007517C
 #define M_TXT60 "Show FPS:"      // [3DS] MENU_TOUCH: Display
 #define M_TXT61 "Widescreen:"    // [3DS] WIDEVIEW: Display
 #define M_TXT62 "Blood:"         // [3DS] MENU_TOUCH: Display (Doom 64 EX's red/green blood)
+#define M_TXT63 "Exit to Dash"   // [Xbox] MENU_EXITDASH: back to the dashboard (XBMC)
 
 char *MenuText[] =   // 8005ABA0
 {
@@ -111,7 +117,8 @@ char *MenuText[] =   // 8005ABA0
     M_TXT51,                    // [MP]
     M_TXT52, M_TXT53, M_TXT54,  // [3DS]
     M_TXT55, M_TXT56, M_TXT57,  // [3DS]
-    M_TXT58, M_TXT59, M_TXT60, M_TXT61, M_TXT62
+    M_TXT58, M_TXT59, M_TXT60, M_TXT61, M_TXT62,
+    M_TXT63
 };
 
 #if defined(MENU_NETLOBBY) && defined(SAVEGAMES)
@@ -187,6 +194,16 @@ menuitem_t Menu_Wireless[3] =
     { 53, 102, 80 },    // Host Game
     { 54, 102, 100},    // Join Game
     {  6, 102, 140},    // Return
+};
+#elif defined(SAVEGAMES) && defined(MENU_EXITDASH)
+#define TITLEITEMS 5
+menuitem_t Menu_Title[TITLEITEMS] =     /* [Xbox] 16-pixel rows so Exit to Dash stays inside a TV's overscan */
+{
+    { 14, 115, 148 },   // New Game
+    { 56, 115, 164 },   // Load Game
+    { 51, 115, 180 },   // Multiplayer [MP]
+    { 11, 115, 196 },   // Options
+    { 63, 115, 212 },   // Exit to Dash [Xbox]
 };
 #elif defined(SAVEGAMES)
 #define TITLEITEMS 4
@@ -286,6 +303,18 @@ menuitem_t Menu_Display[7] =
     { 33, 102, 120},    // Messages
     { 34, 102, 140},    // Status Bar
     { 60, 102, 160},    // Show FPS [3DS] (the frame rate on the touch screen)
+    { 13, 102, 180},    // Default Display
+    {  6, 102, 200},    // Return
+};
+#elif defined(MENU_BLOOD)
+#define DISPLAYITEMS 7
+menuitem_t Menu_Display[7] =     /* [Xbox] the TV menu with Blood */
+{
+    {  9, 102, 60 },    // Brightness
+    { 32, 102, 100},    // Center Display
+    { 62, 102, 120},    // Blood
+    { 33, 102, 140},    // Messages
+    { 34, 102, 160},    // Status Bar
     { 13, 102, 180},    // Default Display
     {  6, 102, 200},    // Return
 };
@@ -417,7 +446,11 @@ int EnableExpPak;       // 800A55A8
 
 int MenuIdx = 0;                // 8005A7A4
 int text_alpha = 255;           // 8005A7A8
+#ifdef XPAD
+int ConfgNumb = MP_PRESET_XBOX; // [Xbox] the Xbox pad's own layout
+#else
 int ConfgNumb = 6;              // 8005A7AC ([MP] default: Modern 2; was 0)
+#endif
 int Display_X = 0;              // 8005A7B0
 int Display_Y = 0;              // 8005A7B4
 boolean enable_messages = true; // 8005A7B8
@@ -435,6 +468,13 @@ int TempConfiguration[13] = // 8005A80C
     PAD_L_TRIG, PAD_R_TRIG, PAD_A, PAD_B, PAD_Z_TRIG
 };
 
+#ifdef XPAD
+/* [Xbox] the Xbox preset (DefaultConfiguration[MP_PRESET_XBOX]). platform/common/x_padmap.c sends each Xbox button
+   as one N64 button: A C-right, B B, X C-down, Y A, White L, Black R, LT C-left, RT Z, Back C-up, Start Start,
+   right stick click C-right. Moving and turning are the sticks (XPAD), the D-pad picks weapons. */
+#define XBOX_PRESET     0, 0, 0, 0,                         /* turn right / left, forward, back: the sticks */     PAD_Z_TRIG,                         /* attack: RT */     PAD_RIGHT_C | PAD_DOWN_C,           /* use: A, X (and the right stick click) */     PAD_UP_C,                           /* map: Back */     PAD_LEFT_C,                         /* speed: LT */     0, 0, 0,                            /* strafe modifier, strafe left / right: the left stick */     PAD_A | PAD_L_TRIG,                 /* weapon backward: Y, White */     PAD_B | PAD_R_TRIG                  /* weapon forward: B, Black */
+int ActualConfiguration[13] = { XBOX_PRESET };
+#else
 int ActualConfiguration[13] = // 8005A840 ([MP] starts as Modern 2, DefaultConfiguration[6]; was Default 1)
 {
     0, 0, PAD_UP, PAD_DOWN,
@@ -442,8 +482,9 @@ int ActualConfiguration[13] = // 8005A840 ([MP] starts as Modern 2, DefaultConfi
     PAD_L_TRIG, PAD_R_TRIG, PAD_L_TRIG, 0,
     PAD_LEFT, PAD_RIGHT, PAD_B, PAD_A
 };
+#endif
 
-int DefaultConfiguration[7][13] = // 8005A840 ([MP] + Modern 1, Modern 2)
+int DefaultConfiguration[MP_NUMPRESETS][13] = // 8005A840 ([MP] + Modern 1, Modern 2; [Xbox] + Xbox)
 {
     // Default 1
     {
@@ -521,6 +562,11 @@ int DefaultConfiguration[7][13] = // 8005A840 ([MP] + Modern 1, Modern 2)
         PAD_B,                          // weapon backward
         PAD_A                           // weapon forward
     }
+#ifdef XPAD
+    ,
+    // [Xbox] Xbox: the Xbox pad's own layout (PsyDoomX's), see XBOX_PRESET
+    { XBOX_PRESET }
+#endif
 };
 
 //-----------------------------------------
@@ -806,7 +852,11 @@ void M_MenuGameDrawer(void) // 80007C48
         gDPFillRectangle(GFX1++, 0, 0, SCREEN_WD-1, SCREEN_HT-1);
 
         R_STEREOMARK(RS_LOGO);
+#ifdef MENU_EXITDASH
+        M_DrawBackground(56, 41, 80, "TITLE");   /* [Xbox] 16 pixels up, above the five-row menu */
+#else
         M_DrawBackground(56, 57, 80, "TITLE");
+#endif
         R_STEREOMARK(RS_SCREEN);
 
         if (M_MENUONTOP)
@@ -869,7 +919,9 @@ int M_MenuTicker(void) // 80007E0C
 #endif
 
     buttons = M_ButtonResponder(ticbuttons[menuplayer]);
-    oldbuttons = oldticbuttons[menuplayer] & 0xffff0000;
+    /* [ports] the previous tic through the same stick-to-direction step: with the raw word a held stick read as a
+       new left/right press every tic, and Blood, Widescreen and the other left/right toggles flipped continuously */
+    oldbuttons = M_ButtonResponder(oldticbuttons[menuplayer]);
 
 #ifdef MENU_TOUCH
     {
@@ -1436,6 +1488,30 @@ int M_MenuTicker(void) // 80007E0C
                     break;
 #endif
 
+#ifdef MENU_EXITDASH
+                case 63: // Exit to Dash [Xbox]: Yes/No, then back to the dashboard
+                    if (truebuttons)
+                    {
+                        S_StartSound(NULL, sfx_pistol);
+                        M_SaveMenuData();
+                        MenuItem = Menu_Quit;
+                        itemlines = 2;
+                        MenuCall = M_MenuTitleDrawer;
+                        cursorpos = 1;      /* on No */
+                        m_exitdash = true;
+                        exit = MiniLoop(M_FadeInStart, M_FadeOutStart, M_MenuTicker, M_MenuGameDrawer);
+                        m_exitdash = false;
+                        if (exit == 5)      /* Yes */
+                        {
+                            I_SaveSettings();
+                            I_ExitToDashboard();    /* does not return */
+                        }
+                        M_RestoreMenuData(true);
+                        return ga_nothing;
+                    }
+                    break;
+#endif
+
 #ifdef SAVEGAMES
                 case 56: // Load Game [3DS]
                 case 57: // Save Game [3DS]
@@ -1735,8 +1811,8 @@ int M_MenuTicker(void) // 80007E0C
                     }
                     break;
 
-#ifdef MENU_TOUCH
-                case 62: // Blood [3DS]: red or green, the platform's setting
+#ifdef MENU_BLOOD
+                case 62: // Blood [3DS, Xbox]: red or green, the platform's setting
                     if (!M_MINE()) break;   /* [3DS] another console's pause menu */
                     if (truebuttons || ((buttons & (PAD_LEFT|PAD_RIGHT)) && !(oldbuttons & (PAD_LEFT|PAD_RIGHT))))
                     {
@@ -2068,6 +2144,11 @@ void M_MenuTitleDrawer(void) // 80008E7C
             ST_DrawString(-1, 20, "Leave the Game?", text_alpha | 0xc0000000);
         else
 #endif
+#ifdef MENU_EXITDASH
+        if (m_exitdash)
+            ST_DrawString(-1, 20, "Exit to Dash?", text_alpha | 0xc0000000);
+        else
+#endif
         ST_DrawString(-1, 20, "Quit Game?", text_alpha | 0xc0000000);
     }
 #ifdef MENU_NETLOBBY
@@ -2326,8 +2407,8 @@ void M_DisplayDrawer(void) // 80009884
         {
             text = mp_showfps ? "On" : "Off";
         }
-#ifdef MENU_TOUCH
-        else if (casepos == 62) // Blood: [3DS]
+#ifdef MENU_BLOOD
+        else if (casepos == 62) // Blood: [3DS, Xbox]
         {
             text = I_GreenBlood() ? "Green" : "Red";
         }
@@ -3062,6 +3143,11 @@ int M_CenterDisplayTicker(void) // 8000B4C4
 
     buttons = M_ButtonResponder(ticbuttons[menuplayer]);
     oldbuttons = oldticbuttons[menuplayer] & 0xffff0000;
+#ifdef XPAD
+    /* [XPAD] B and Back leave too, as in the other menus */
+    if ((ticxpad[menuplayer] & XP_ACTIVE) && (buttons & (PAD_B | PAD_UP_C)) && !(oldbuttons & (PAD_B | PAD_UP_C)))
+        buttons |= PAD_START;
+#endif
 
     if ((buttons == oldbuttons) || !(buttons & PAD_START))
     {
@@ -3263,7 +3349,7 @@ int M_ControlPadTicker(void) // 8000B694
                     code = *tmpcfg++;
                     if ((code & buttons) != 0)
                     {
-                        TempConfiguration[cursorpos + 12] = code;
+                        ActualConfiguration[cursorpos - 1] = code;   /* [ports] was TempConfiguration[cursorpos + 12], which only reached ActualConfiguration through the N64's data layout */
                         mpsettings.preset[0] = 0; /* [MP] custom layout: multiplayer player 1 follows it */
                         S_StartSound(NULL,sfx_switch2);
                         return 0;
@@ -3275,6 +3361,41 @@ int M_ControlPadTicker(void) // 8000B694
     }
     return exit;
 }
+
+#ifdef XPAD
+#define XPAD_CP_TEXTX 112    /* [Xbox] Control Pad: where the action names start */
+/* [Xbox] the Xbox button that sends each N64 button (platform/common/x_padmap.c), in the Control Pad screen's symbol
+   order: D-pad left, right, up, down, C-left, C-right, C-up, C-down, L, R, A, B, Z. The D-pad keeps the game's
+   arrows; the other buttons are their names in the menu font, the face buttons in their own colours. Drawn right-
+   aligned against x (the action names start just after it). */
+static void M_XboxButton(int xr, int y, int i)
+{
+    static const struct { const char *label; int color; } xb[13] =
+    {
+        { NULL, 0 }, { NULL, 0 }, { NULL, 0 }, { NULL, 0 },
+        { "LT",    0xc0c0c000 },     /* C-left */
+        { "A",     0x40e04000 },     /* C-right */
+        { "BACK",  0xc0c0c000 },     /* C-up */
+        { "X",     0x4080ff00 },     /* C-down */
+        { "WHITE", 0xffffff00 },     /* L */
+        { "BLACK", 0x70707000 },     /* R */
+        { "Y",     0xffd82000 },     /* A */
+        { "B",     0xff383800 },     /* B */
+        { "RT",    0xc0c0c000 },     /* Z */
+    };
+    int w;
+
+    if (i < 0 || i > 12)
+        return;
+    if (i < 4)
+    {
+        ST_DrawSymbol(xr - 15, y, i + 80, text_alpha | 0xffffff00);
+        return;
+    }
+    w = SCREEN_WD - 2 * ST_GetCenterTextX((byte *)xb[i].label);
+    ST_DrawString(xr - w, y, (char *)xb[i].label, text_alpha | xb[i].color);
+}
+#endif
 
 void M_ControlPadDrawer(void) // 8000B988
 {
@@ -3299,21 +3420,36 @@ void M_ControlPadDrawer(void) // 8000B988
                     tmpcfg = TempConfiguration;
                     do
                     {
-                        if ((*tmpcfg & TempConfiguration[lpos + 12]) != 0) break;
+                        if ((*tmpcfg & ActualConfiguration[lpos - 1]) != 0) break;   /* [ports] see M_ControlPadTicker */
 
                         i += 1;
                         tmpcfg++;
                     } while (i != 13);
 
+#ifdef XPAD
+                    M_XboxButton(XPAD_CP_TEXTX - 6, ((lpos - linepos) * 18) + 68, i);
+#else
                     ST_DrawSymbol(60, ((lpos - linepos) * 18) + 68, i + 80, text_alpha | 0xffffff00);
+#endif
                 }
             }
 
+#ifdef XPAD
+            if ((lpos == 0) && (ConfgNumb == MP_PRESET_XBOX))
+                sprintf(buffer, "default: xbox");   /* [Xbox] */
+            else
+#endif
             if ((lpos == 0) && (ConfgNumb >= 5))
                 sprintf(buffer, "default: modern %d", ConfgNumb - 4); /* [MP] */
             else
                 sprintf(buffer, *text, ConfgNumb + 1);
+#ifdef XPAD
+            /* [Xbox] the button names are wider than the N64 symbols: the action names move right (the preset line
+               stays where it was) */
+            ST_DrawString(lpos == 0 ? 80 : XPAD_CP_TEXTX, ((lpos - linepos) * 18) + 68, buffer, text_alpha | 0xc0000000);
+#else
             ST_DrawString(80, ((lpos - linepos) * 18) + 68, buffer, text_alpha | 0xc0000000);
+#endif
             M_TOUCHRECT(lpos, 0, ((lpos - linepos) * 18) + 66, SCREEN_WD, ((lpos - linepos) * 18) + 84,
                         lpos == 0 ? TK_CYCLE : TK_SELECT);
 

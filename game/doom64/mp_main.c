@@ -48,8 +48,12 @@ mpsettings_t mpsettings =
     sk_medium,      /* skill */
     0,              /* episode */
     1,              /* map */
+#ifdef XPAD
+    { MP_PRESET_XBOX, MP_PRESET_XBOX, MP_PRESET_XBOX, MP_PRESET_XBOX }, /* [Xbox] control presets: Xbox */
+#else
     { 6, 6, 6, 6 }, /* control presets: Modern 2; player 1 switches to 0 (= follow Options > Control Pad) once
                        that menu changes the layout */
+#endif
     0,              /* 2-player split: horizontal */
     true,           /* dmexit: deathmatch exits end the level */
     true,           /* suicidefrags: deaths not caused by another player cost a frag */
@@ -248,7 +252,14 @@ void MP_InitMapInfo(void)
 
             m = &mpmaps[num];
             MP_ParseString(&line, m->name, sizeof(m->name));
-            m->valid = true;
+            /* only maps that are in the WAD: a data build without a pack (an older or partial build) must not offer
+               them, or picking one ends in W_GetNumForName's I_Error */
+            {
+                char ln[8];
+                ln[0] = 'M'; ln[1] = 'A'; ln[2] = 'P';
+                ln[3] = '0' + (char)(num / 10); ln[4] = '0' + (char)(num % 10); ln[5] = 0;
+                m->valid = W_CheckNumForName(ln, 0x7fffffff, 0xFFFFFFFF) != -1;
+            }
             m->next = 0;
             m->secret = 0;
             if (m->music == 0) m->music = 96;
@@ -264,6 +275,19 @@ void MP_InitMapInfo(void)
     }
 
     Z_Free(text);
+
+    /* episodes whose maps are all missing are left out */
+    for (i = 0; i < nummpepisodes; )
+    {
+        int m, any = 0;
+        for (m = mpepisodes[i].first; m <= mpepisodes[i].last && m < MAXMPMAPS; m++)
+            if (m > 0 && mpmaps[m].valid) { any = 1; break; }
+        if (any) { i++; continue; }
+        I_DebugLog("[d64ss] MPINFO: episode '%s' has none of its maps in the WAD, left out", mpepisodes[i].name);
+        for (m = i; m < nummpepisodes - 1; m++)
+            mpepisodes[m] = mpepisodes[m + 1];
+        nummpepisodes--;
+    }
 }
 
 char *MP_MapName(int map)
@@ -909,10 +933,13 @@ static void MP_ObitFormat(char *out, int size, const char *fmt, int victim, int 
     out[n] = 0;
 }
 
+/* the latest obituary and its short form for the quarter-screen views (MP_DrawHud): "Green killed Red." */
+static char mp_obitmsg[80], mp_obitshort[40];
+
 void MP_Obituary(mobj_t *target, mobj_t *inflictor, mobj_t *source, int damage)
 {
-    static char msg[80];
-    const char *fmt;
+    char *msg = mp_obitmsg;
+    const char *fmt, *sfmt;
     int victim, killer = -1, p;
     sector_t *sec;
 
@@ -967,7 +994,14 @@ void MP_Obituary(mobj_t *target, mobj_t *inflictor, mobj_t *source, int damage)
             fmt = "%o was squished.";
     }
 
-    MP_ObitFormat(msg, sizeof(msg), fmt, victim, killer < 0 ? victim : killer);
+    MP_ObitFormat(msg, sizeof(mp_obitmsg), fmt, victim, killer < 0 ? victim : killer);
+    if (killer >= 0 && killer != victim)
+        sfmt = "%k killed %o.";
+    else if (killer == victim)
+        sfmt = fmt;          /* "%o suicides." and the like are short already */
+    else
+        sfmt = "%o died.";
+    MP_ObitFormat(mp_obitshort, sizeof(mp_obitshort), sfmt, victim, killer < 0 ? victim : killer);
     for (p = 0; p < MAXPLAYERS; p++)
     {
         if (!playeringame[p] || CTF_MessageLocked(&players[p]))
@@ -1693,9 +1727,13 @@ void MP_DrawHud(player_t *player)
     if (enable_messages && alpha > 0 && player->message)
     {
         char wrapped[160];
+        char *text = player->message;
         if (alpha > 255) alpha = 255;
-        /* narrow views (3 and 4 players): wrap to the view's width instead of running past its edge */
-        MP_WrapText(wrapped, sizeof(wrapped), player->message, (vp_w - ml - mr) / 8);
+        /* narrow views (3 and 4 players): the short form of an obituary, and wrap to the view's width instead of
+           running past its edge */
+        if (vp_w < 200 && text == mp_obitmsg)
+            text = mp_obitshort;
+        MP_WrapText(wrapped, sizeof(wrapped), text, (vp_w - ml - mr) / 8);
         ST_Message(x, top, wrapped, alpha | 0xffffff00);
     }
 

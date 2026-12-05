@@ -13,7 +13,7 @@ void R_RenderSwitch(seg_t *seg, int texture, int topOffset, int color);
 
 void R_RenderPlane(leaf_t *leaf, int numverts, int zpos, int texture, int xpos, int ypos, int color);
 
-#ifdef MENU_TOUCH
+#ifdef MENU_BLOOD
 /* [3DS] Display > Blood: Green: the blood sprite's palette with red and green swapped (RGBA5551 entries, big-endian
    as the TLUT loads them). Each blood frame carries its own palette, and the display list is read only after the
    whole frame is built, so every source palette keeps its own green copy (one shared buffer gave every splat on
@@ -1002,7 +1002,7 @@ void R_RenderThings(subsector_t *sub) // 80028248
                     paldata = (src + ((spriteN64_t*)data)->cmpsize);
                 }
 
-#ifdef MENU_TOUCH
+#ifdef MENU_BLOOD
                 if (thing->type == MT_BLOOD && I_GreenBlood())
                     paldata = R_GreenPalette(paldata, 256);
 #endif
@@ -1029,7 +1029,7 @@ void R_RenderThings(subsector_t *sub) // 80028248
                 tilew >>= 1;
 
                 // Load Palette Data (16 colors)
-#ifdef MENU_TOUCH
+#ifdef MENU_BLOOD
                 if (thing->type == MT_BLOOD && I_GreenBlood())
                     gDPSetTextureImage(GFX1++, G_IM_FMT_RGBA, G_IM_SIZ_16b , 1,
                                        R_GreenPalette(src + ((spriteN64_t*)data)->cmpsize, 16));

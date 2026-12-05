@@ -71,6 +71,19 @@ static int CTF_FlagTeam(mobj_t *mo)
     return (mo == ctf[0].flag) ? 0 : (mo == ctf[1].flag) ? 1 : -1;
 }
 
+/* would touching this flag do nothing (P_UselessSpecial)? Only their own flag at its base, not carrying the other */
+boolean CTF_Useless(mobj_t *special, mobj_t *toucher)
+{
+    int t = CTF_FlagTeam(special), p;
+
+    if (!ctf_on || t < 0 || !toucher->player)
+        return false;
+    if (toucher->health <= 0)
+        return true;
+    p = PLAYERNUM(toucher->player);
+    return t == MP_Team(p) && ctf[t].home && CTF_Carrying(p) != (t ^ 1);
+}
+
 /* the flag player p carries, or -1 */
 int CTF_Carrying(int p)
 {
@@ -223,6 +236,78 @@ void CTF_MapOverrides(void)
 }
 
 /*------------------------------------------------------------------------------------------------------------ */
+/* Items on a base are moved aside. Bases are deathmatch starts, and maps put starts on weapons (LIMEWAR's
+   Twelve-Gauge Terrace, Slime Time and Disco Palace have both on super shotguns or shotguns): Doom 64 picks up one
+   item per move, so the flag lay hidden under the weapon and could not be taken. */
+
+#define CTF_BASECLEAR   40      /* map units: items whose centre is this near the base's are moved */
+#define CTF_BASEMOVE    64      /* ...to this far from it */
+
+/* is the floor at (x, y) the base's floor (same height, room to stand)? */
+static boolean CTF_FloorLike(fixed_t x, fixed_t y, sector_t *base)
+{
+    sector_t *s = R_PointInSubsector(x, y)->sector;
+
+    return s->floorheight == base->floorheight && s->ceilingheight - s->floorheight >= 56 * FRACUNIT;
+}
+
+/* a spot CTF_BASEMOVE from the base in direction 'an', reached over the same floor all the way */
+static boolean CTF_AsideSpot(fixed_t hx, fixed_t hy, angle_t an, sector_t *base, fixed_t r, fixed_t *ox, fixed_t *oy)
+{
+    fixed_t c = finecosine[an >> ANGLETOFINESHIFT], s = finesine[an >> ANGLETOFINESHIFT];
+    fixed_t x, y;
+    int d;
+
+    for (d = 8; d <= CTF_BASEMOVE; d += 8)
+    {
+        x = hx + c * d;
+        y = hy + s * d;
+        if (!CTF_FloorLike(x, y, base))
+            return false;
+    }
+    /* and the item's own corners */
+    if (!CTF_FloorLike(x - r, y - r, base) || !CTF_FloorLike(x + r, y - r, base) ||
+        !CTF_FloorLike(x - r, y + r, base) || !CTF_FloorLike(x + r, y + r, base))
+        return false;
+    *ox = x;
+    *oy = y;
+    return true;
+}
+
+static void CTF_ClearBase(int t)
+{
+    fixed_t hx = ctf[t].homex, hy = ctf[t].homey, nx, ny;
+    sector_t *base = R_PointInSubsector(hx, hy)->sector;
+    mobj_t *mo, *next;
+    angle_t an;
+    int i;
+
+    for (mo = mobjhead.next; mo != &mobjhead; mo = next)
+    {
+        next = mo->next;
+        if (!(mo->flags & MF_SPECIAL) || CTF_IsFlag(mo))
+            continue;
+        if (abs(mo->x - hx) >= CTF_BASECLEAR * FRACUNIT || abs(mo->y - hy) >= CTF_BASECLEAR * FRACUNIT)
+            continue;
+
+        /* straight away from the base if it is off centre, else the way it faces; then round in eighths */
+        an = (mo->x != hx || mo->y != hy) ? R_PointToAngle2(hx, hy, mo->x, mo->y) : mo->angle;
+        for (i = 0; i < 8; i++, an += ANG45)
+        {
+            if (CTF_AsideSpot(hx, hy, an, base, mo->radius, &nx, &ny))
+            {
+                P_UnsetThingPosition(mo);
+                mo->x = nx;
+                mo->y = ny;
+                P_SetThingPosition(mo);
+                mo->floorz = mo->z = base->floorheight;
+                break;
+            }
+        }
+    }
+}
+
+/*------------------------------------------------------------------------------------------------------------ */
 /* level setup (P_SpawnPlayer, before the players): bases, start teams, flags */
 
 void CTF_LevelSetup(void)
@@ -292,6 +377,8 @@ void CTF_LevelSetup(void)
     ctf[0].homey = deathmatchstarts[a].y << FRACBITS;
     ctf[1].homex = deathmatchstarts[b].x << FRACBITS;
     ctf[1].homey = deathmatchstarts[b].y << FRACBITS;
+    CTF_ClearBase(0);
+    CTF_ClearBase(1);
     CTF_ReturnHome(0);
     CTF_ReturnHome(1);
     ctf_on = true;

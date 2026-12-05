@@ -664,6 +664,10 @@ static void M_MultiDrawer(void)
             sprintf(label, "Player %d", i + 1);
             if (i == 0 && mpsettings.preset[0] == 0)
                 sprintf(buf[i], "Options controls");
+#ifdef XPAD
+            else if (mpsettings.preset[i] == MP_PRESET_XBOX)
+                sprintf(buf[i], "Xbox");
+#endif
             else if (mpsettings.preset[i] >= 5)
                 sprintf(buf[i], "Modern %d", mpsettings.preset[i] - 4);
             else
@@ -805,18 +809,24 @@ int MP_PlayerColor(int p)
     return MP_TEAMS() ? MP_TeamColor(MP_Team(p)) : mp_textcolors[p];
 }
 
-static int  pm_cursor;      /* menu row */
-static int  pm_confirm;     /* row waiting for a second A (Restart / Quit), or -1 */
-static int  pm_dirty;       /* a saved setting changed: write the EEPROM when the menu closes */
-static int  pm_vframe;      /* key repeat */
+/* Every splitscreen player has the pause menu in their own view, with their own cursor, at the same time: each
+   changes their own settings from their own pad. Resume, Restart and Quit act for everyone. */
+static int  pm_cursor[MAXPLAYERS];      /* menu row */
+static int  pm_confirm[MAXPLAYERS];     /* row waiting for a second A (Restart / Quit), or -1 */
+static int  pm_dirty;                   /* a saved setting changed: write the EEPROM when the menu closes */
+static int  pm_vframe[MAXPLAYERS];      /* key repeat */
 
 void M_MPPauseStart(int p)
 {
+    int i;
     mp_pausemenu = true;
-    pm_cursor = PM_RESUME;
-    pm_confirm = -1;
+    for (i = 0; i < MAXPLAYERS; i++)
+    {
+        pm_cursor[i] = PM_RESUME;
+        pm_confirm[i] = -1;
+        pm_vframe[i] = 0;
+    }
     pm_dirty = false;
-    pm_vframe = 0;
 
     MenuItem = NULL;
     itemlines = 0;
@@ -867,15 +877,11 @@ static void M_MPChange(int p, int item, int dir)
     S_StartSound(NULL, sfx_switch2);
 }
 
-int M_MPPauseTicker(void)
+static int M_MPPausePlayer(int p)
 {
     unsigned int buttons, oldbuttons, pressed;
     boolean back, ok;
-    int p = menuplayer;
     int dir;
-
-    if ((gamevbls < gametic) && ((gametic & 3) == 0))
-        MenuAnimationTic = (MenuAnimationTic + 1) & 7;
 
     buttons = M_ButtonResponder(ticbuttons[p]);
     oldbuttons = M_ButtonResponder(oldticbuttons[p]);
@@ -898,9 +904,9 @@ int M_MPPauseTicker(void)
     if (back)
     {
         S_StartSound(NULL, sfx_pistol);
-        if (pm_confirm >= 0)
+        if (pm_confirm[p] >= 0)
         {
-            pm_confirm = -1;
+            pm_confirm[p] = -1;
             return ga_nothing;
         }
         return M_MPPauseClose(ga_exit);
@@ -912,7 +918,7 @@ int M_MPPauseTicker(void)
     {
         int *v = NULL;
 
-        switch (pm_cursor)
+        switch (pm_cursor[p])
         {
         case PM_STICK:  v = &mp_sensitivity[p]; break;
         case PM_BRIGHT: v = &mp_brightness[p]; break;   /* the view redraws with it at once (MP_UseViewLights) */
@@ -923,7 +929,7 @@ int M_MPPauseTicker(void)
         {
             if (M_MPSlide(v, dir))
             {
-                if (pm_cursor == PM_MUSIC)
+                if (pm_cursor[p] == PM_MUSIC)
                     S_SetMusicVolume(MusVolume);
                 if (*v & 1)
                     S_StartSound(NULL, sfx_secmove); /* heard at this player's (new) sound volume */
@@ -934,59 +940,77 @@ int M_MPPauseTicker(void)
 
     /* cursor and toggles, with key repeat */
     if (!(buttons & ALL_JPAD))
-        pm_vframe = 0;
+        pm_vframe[p] = 0;
     else
     {
-        pm_vframe -= vblsinframe[0];
-        if (pm_vframe <= 0)
+        pm_vframe[p] -= vblsinframe[0];
+        if (pm_vframe[p] <= 0)
         {
-            pm_vframe = 0xf;
+            pm_vframe[p] = 0xf;
             if (buttons & PAD_DOWN)
             {
-                pm_cursor = M_Wrap(pm_cursor + 1, 0, PM_NUM - 1);
-                pm_confirm = -1;
+                pm_cursor[p] = M_Wrap(pm_cursor[p] + 1, 0, PM_NUM - 1);
+                pm_confirm[p] = -1;
                 S_StartSound(NULL, sfx_switch1);
             }
             else if (buttons & PAD_UP)
             {
-                pm_cursor = M_Wrap(pm_cursor - 1, 0, PM_NUM - 1);
-                pm_confirm = -1;
+                pm_cursor[p] = M_Wrap(pm_cursor[p] - 1, 0, PM_NUM - 1);
+                pm_confirm[p] = -1;
                 S_StartSound(NULL, sfx_switch1);
             }
             else if (dir)
-                M_MPChange(p, pm_cursor, dir);
+                M_MPChange(p, pm_cursor[p], dir);
         }
     }
 
     if (!ok)
         return ga_nothing;
 
-    switch (pm_cursor)
+    switch (pm_cursor[p])
     {
     case PM_RESUME:
         S_StartSound(NULL, sfx_pistol);
         return M_MPPauseClose(ga_exit);
     case PM_AUTORUN:
     case PM_CONTROL:
-        M_MPChange(p, pm_cursor, 1);
+        M_MPChange(p, pm_cursor[p], 1);
         break;
     case PM_RESTART:
     case PM_QUIT:
         S_StartSound(NULL, sfx_pistol);
-        if (pm_confirm != pm_cursor)
+        if (pm_confirm[p] != pm_cursor[p])
         {
-            pm_confirm = pm_cursor; /* "Restart?" / "Quit?": A again does it, anything else cancels */
+            pm_confirm[p] = pm_cursor[p]; /* "Restart?" / "Quit?": A again does it, anything else cancels */
             break;
         }
-        pm_confirm = -1;
+        pm_confirm[p] = -1;
 #ifdef MENU_NETLOBBY
         /* [3DS] Quit in a wireless session ends it: the quit runs on the same tic on every console (it is game
            state in the lockstep), so they all go back to local play together, as when the host leaves. Going to
            the title with the session still open left its menus waiting on the session's input. */
-        if (pm_cursor == PM_QUIT && I_NetSession())
+        if (pm_cursor[p] == PM_QUIT && I_NetSession())
             I_NetLeave();   /* restarts the game; does not return */
 #endif
-        return M_MPPauseClose((pm_cursor == PM_RESTART) ? ga_restart : ga_exitdemo);
+        return M_MPPauseClose((pm_cursor[p] == PM_RESTART) ? ga_restart : ga_exitdemo);
+    }
+    return ga_nothing;
+}
+
+int M_MPPauseTicker(void)
+{
+    int p, exit;
+
+    if ((gamevbls < gametic) && ((gametic & 3) == 0))
+        MenuAnimationTic = (MenuAnimationTic + 1) & 7;
+
+    for (p = 0; p < MAXPLAYERS; p++)
+    {
+        if (!playeringame[p] || playerisbot[p])
+            continue;
+        exit = M_MPPausePlayer(p);
+        if (exit != ga_nothing)
+            return exit;
     }
     return ga_nothing;
 }
@@ -1209,21 +1233,34 @@ static void M_MPPauseView(int view, int x, int y, int w, int h)
     bottom = y + h - mb;
     wide = (w >= 240);
 
-    colw = M_MPDrawScores(left, top, wide);
-    mx = left + colw + 12;      /* the menu cursor goes in the gap */
-    p = menuplayer;
-
-    if (view != menuplayer)
+    /* one view (a player with bots): the status bar's message line (y 20, pickups and the killfeed, wrapped to
+       the screen) stays up while paused, so the scores and the menu start below it: room for two lines, more
+       when the message is longer. Split views hide their messages while paused. */
+    if (MP_NumViews() == 1)
     {
-        i = (top + bottom) / 2;
-        M_StringCentered(mx, right, i - 12, "Paused", text_alpha | 0xc0000000);
-        label = MP_PlayerName(p);
-        for (len = 0; label[len]; len++) ;
-        ST_Message(mx + ((right - mx) - len * 8) / 2, i + 8, label, text_alpha | MP_PlayerColor(p));
-        return;
+        int lines = 2;
+        player_t *pl = MP_LocalPlayer();
+        if (enable_messages && pl->message && pl->messagetic > 0)
+        {
+            char wrapped[160];
+            int n = 1;
+            MP_WrapText(wrapped, sizeof(wrapped), pl->message, (SCREEN_WD - 40) / 8);
+            for (i = 0; wrapped[i]; i++)
+                if (wrapped[i] == '\n')
+                    n++;
+            if (n > lines)
+                lines = n;
+        }
+        if (top < 20 + lines * 9 + 6)
+            top = 20 + lines * 9 + 6;
     }
 
-    /* the pausing player's menu, right of the scores: a block about 100 px wide, centred in wide views */
+    colw = M_MPDrawScores(left, top, wide);
+    mx = left + colw + 12;      /* the menu cursor goes in the gap */
+    p = view;   /* each view's player has their own menu */
+    (void)len;
+
+    /* the view's player's menu, right of the scores: a block about 100 px wide, centred in wide views */
     mw = right - mx;
     if (mw > 104)
     {
@@ -1252,6 +1289,11 @@ static void M_MPPauseView(int view, int x, int y, int w, int h)
                 value = "Opt";
             else
             {
+#ifdef XPAD
+                if (preset == MP_PRESET_XBOX)
+                    sprintf(buf, "Xbox");
+                else
+#endif
                 if (preset >= 5)
                     sprintf(buf, "Mod%d", preset - 4);
                 else
@@ -1265,7 +1307,7 @@ static void M_MPPauseView(int view, int x, int y, int w, int h)
         case PM_MUSIC:  value = buf; sprintf(buf, "%d", MusVolume); break;
         case PM_RESTART:
         case PM_QUIT:
-            if (pm_confirm == i)
+            if (pm_confirm[p] == i)
             {
                 label = (i == PM_RESTART) ? "Restart?" : "Quit?";
                 color = text_alpha | 0xff404000;
@@ -1276,7 +1318,7 @@ static void M_MPPauseView(int view, int x, int y, int w, int h)
         ST_Message(mx, ry, label, color);
         if (value)
             M_MessageRight(mx + mw, ry, value, text_alpha | 0xffc04000);
-        if (i == pm_cursor)
+        if (i == pm_cursor[p])
             ST_DrawSymbol(mx - 10, ry - 1, 78, text_alpha | 0xffffff00);
     }
 }

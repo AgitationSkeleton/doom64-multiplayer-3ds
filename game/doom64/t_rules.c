@@ -2,6 +2,8 @@
  *   make -f Makefile.gcc EXTRA_DEFS=-DTEST_RULES=1   (co-op scenario: telefrag, respawn spot, keys, kill credit,
  *                                                     MTF_MULTI, item respawn / weapons stay)
  *   make -f Makefile.gcc EXTRA_DEFS=-DTEST_RULES=2   (deathmatch scenario: player corpse cap, spawn stomp)
+ *   make -f Makefile.gcc EXTRA_DEFS=-DTEST_RULES=3   (co-op on MAP03: the stacked delivery spot, held keys)
+ *   make -f Makefile.gcc EXTRA_DEFS=-DTEST_RULES=4   (CTF, forced on a deathmatch game: items moved off the bases)
  * It is #included by mp_main.c; the results go to mp_test[] (AutoDrive: watch mp_test+4*n).
  */
 
@@ -50,6 +52,10 @@ static void T_LevelSetup(void)
     mpsettings.monsters = MPMON_NONE;   /* nothing else interferes */
 #if TEST_RULES == 1
     mpsettings.friendlyfire = false;
+#endif
+#if TEST_RULES == 4
+    mpsettings.teamplay = true;
+    mpsettings.ctf = true;
 #endif
 }
 
@@ -321,3 +327,116 @@ static void T_Ticker(int t)
     }
 }
 #endif
+
+#if TEST_RULES == 3
+/* MAP03's delivery spot, (0, -1088): the blue key (tid 16), the rocket launcher (tid 54, which also fires tag 54 when
+   picked up), the soul sphere (114) and the red key (129) all spawn there by script. Player 1 stands on the spot
+   and shuffles a unit either way each tic, as walking over it does. */
+static void T_Shuffle(mobj_t *mo, int t)
+{
+    P_TryMove(mo, (((t & 1) ? 1 : -1) * FRACUNIT), -1088 * FRACUNIT);
+}
+
+static void T_Ticker(int t)
+{
+    player_t *p1 = &players[0], *p2 = &players[1];
+    mobj_t *mo;
+    int n;
+
+    if (t == 10)
+    {
+        mp_test[0] = 0x3333;
+        mp_test[1] = gamemap;
+        mp_test[2] = EV_SpawnMobjTemplate(16);
+        T_Move(p1->mo, 0, -1088 * FRACUNIT);
+    }
+    if (t > 60 && t < 120)
+        T_Shuffle(p1->mo, t);
+    if (t == 120)
+    {
+        mp_test[3] = p1->cards[it_bluecard];
+        mp_test[4] = p2->cards[it_bluecard];            /* co-op share */
+        mp_test[5] = EV_SpawnMobjTemplate(54);          /* the launcher, on top of the key that stays */
+    }
+    if (t > 170 && t < 230)
+        T_Shuffle(p1->mo, t);
+    if (t == 230)
+    {
+        mp_test[6] = p1->weaponowned[wp_missile];
+        n = 0;
+        for (mo = mobjhead.next; mo != &mobjhead; mo = mo->next)
+            if (mo->type == MT_WEAP_LAUNCHER && (mo->flags & MF_TRIGTOUCH))
+                n++;
+        mp_test[7] = n;                                  /* 0: its pickup trigger ran */
+        mp_test[8] = p1->health;
+        mp_test[9] = EV_SpawnMobjTemplate(114) | (EV_SpawnMobjTemplate(129) << 1);
+    }
+    if (t > 280 && t < 340)
+        T_Shuffle(p1->mo, t);
+    if (t == 340)
+    {
+        mp_test[10] = p1->health;                       /* soul sphere: +100 */
+        mp_test[11] = p1->cards[it_redcard];
+        mp_test[12] = p2->cards[it_redcard];
+    }
+    /* standing on the held keys: no pickup flash */
+    if (t > 340 && t < 460)
+    {
+        T_Shuffle(p1->mo, t);
+        if (t > 380 && p1->bonuscount > mp_test[13])
+            mp_test[13] = p1->bonuscount;               /* 0 */
+    }
+    if (t == 460)
+        mp_test[14] = 0x600d;
+}
+#endif
+
+#if TEST_RULES == 4
+/* CTF on a deathmatch map: nothing special within 40 units of either base, and each flag can be taken */
+static void T_Ticker(int t)
+{
+    mobj_t *mo, *flag[2] = { NULL, NULL };
+    int i, d, best;
+
+    if (t == 10)
+    {
+        mp_test[0] = 0x4444;
+        mp_test[1] = gamemap;
+        mp_test[2] = MP_CTF();
+        /* the flags are the demon keys lying on the floor; the nearest other item to each */
+        for (mo = mobjhead.next; mo != &mobjhead; mo = mo->next)
+            if (CTF_IsFlag(mo))
+                flag[mo->type == MT_ITEM_ARTIFACT2] = mo;
+        for (i = 0; i < 2; i++)
+        {
+            best = 0x7fff;
+            if (!flag[i])
+                continue;
+            for (mo = mobjhead.next; mo != &mobjhead; mo = mo->next)
+            {
+                if (mo == flag[i] || !(mo->flags & MF_SPECIAL))
+                    continue;
+                d = P_AproxDistance(mo->x - flag[i]->x, mo->y - flag[i]->y) >> FRACBITS;
+                if (d < best)
+                    best = d;
+            }
+            mp_test[3 + i] = best;                       /* >= 40 */
+            mp_test[5 + i] = ((flag[i]->x >> FRACBITS) << 16) | ((flag[i]->y >> FRACBITS) & 0xffff);
+        }
+        /* player 1 walks onto the other team's flag */
+        i = MP_Team(0) ^ 1;
+        if (flag[i])
+        {
+            /* player 2 (the other team) may stand on that base: out of the way first, to player 1's spot */
+            T_Move(players[1].mo, players[0].mo->x, players[0].mo->y);
+            T_Move(players[0].mo, flag[i]->x - 2 * FRACUNIT, flag[i]->y);
+            P_TryMove(players[0].mo, flag[i]->x, flag[i]->y);
+        }
+    }
+    if (t == 20)
+        mp_test[7] = CTF_Carrying(0) | 0x100;           /* 0x100 + the other team: taken */
+    if (t == 30)
+        mp_test[8] = 0x600d;
+}
+#endif
+

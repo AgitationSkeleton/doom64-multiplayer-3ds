@@ -243,6 +243,7 @@ boolean CTF_Touch(mobj_t *special, mobj_t *toucher);   /* P_TouchSpecialThing: t
 void    CTF_PlayerDied(player_t *pl);       /* P_KillMobj: drop the flag */
 void    CTF_Ticker(void);                   /* MP_Ticker */
 boolean CTF_IsFlag(mobj_t *mo);
+boolean CTF_Useless(mobj_t *special, mobj_t *toucher);  /* P_UselessSpecial: touching this flag does nothing */
 int     CTF_Carrying(int p);                /* team of the flag p carries, or -1 */
 boolean CTF_StartTeamOk(int start, int p);  /* may p spawn at deathmatch start 'start'? */
 void    CTF_MapOverrides(void);            /* per-map CTF item changes, before the randomizer */
@@ -266,7 +267,12 @@ int     MP_PlayerColor(int p);              /* text colour of that name (| alpha
 int     MP_ScoreOrder(int *order);          /* players in game, deathmatch sorted by frags; returns the count */
 void    M_MessageRight(int x, int y, char *text, int color);
 
+#ifdef XPAD
+#define MP_NUMPRESETS 8             /* Default 1-5, Modern 1 (5), Modern 2 (6), Xbox (7: the Xbox pad's own layout) */
+#define MP_PRESET_XBOX 7
+#else
 #define MP_NUMPRESETS 7             /* Default 1-5, Modern 1 (5), Modern 2 (6) */
+#endif
 int     MP_Preset(int p);
 boolean MP_IsModern(int p);
 extern int mp_autorun[MAXPLAYERS];   /* multiplayer slots (Modern 1's R toggle) */

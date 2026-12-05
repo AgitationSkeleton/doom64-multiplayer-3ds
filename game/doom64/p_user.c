@@ -315,10 +315,14 @@ static void P_BuildMoveXPad(player_t *player, int buttons, int oldbuttons, butto
 
     if (turn)
     {
+        /* Options > Control Stick > Sensitivity (each splitscreen player's own in the pause menu) scales it: 0 (the
+           default) is half of PsyDoomX's speed, 33 matches it, 100 is double */
+        int mult = 50 + (MP_Sensitivity(PLAYERNUM(player)) * 3) / 2;
         a = (turn < 0) ? -turn : turn;
         lo = speed ? 800 : 600;
         hi = speed ? 1400 : 1000;
         ts = (lo * (127 - a) + hi * a) / 127;
+        ts = ts * mult / 100;
         player->angleturn -= ((ts * turn) / 127) << 16;
     }
 }
@@ -863,7 +867,8 @@ void P_PlayerThink (player_t *player) // 80022D60
                     while(--weapon >= wp_chainsaw && !player->weaponowned[weapon]);
                 }
 
-                if((int)weapon >= wp_chainsaw)
+                /* [MP] not the weapon in hand: at the start of the list it 'switched' to itself (down and back up) */
+                if((int)weapon >= wp_chainsaw && weapon != player->readyweapon)
                     player->pendingweapon = weapon;
             }
 		}
@@ -874,7 +879,8 @@ void P_PlayerThink (player_t *player) // 80022D60
                 while(++weapon < NUMWEAPONS && !player->weaponowned[weapon]);
             }
 
-            if((int)weapon < NUMWEAPONS)
+            /* [MP] not the weapon in hand: the Unmaker, last in the list, 'switched' to itself (down and back up) */
+            if((int)weapon < NUMWEAPONS && weapon != player->readyweapon)
                 player->pendingweapon = weapon;
 		}
 		/* [MP] Modern 2: C buttons pick weapon groups, like the D-pad on the Xbox/3DS ports.
@@ -897,7 +903,7 @@ void P_PlayerThink (player_t *player) // 80022D60
 		/* [XPAD] PsyDoomX D-pad: the same weapon groups as Modern 2's C buttons (up shotguns, right chaingun/pistol,
 		   down rocket launcher/chainsaw, left Unmaker/BFG/plasma); a press picks the group's strongest owned weapon,
 		   pressing again moves on */
-		if (ticxpad[PLAYERNUM(player)] & XP_ACTIVE)
+		if ((ticxpad[PLAYERNUM(player)] & XP_ACTIVE) && !gamepaused)   /* not from the pause menu's D-pad */
 		{
 			static int xpold[MAXPLAYERS];
 			int slot = XP_WEAPON(ticxpad[PLAYERNUM(player)]);

@@ -39,7 +39,9 @@ ARCH    := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
 COMMON  := $(ARCH) -O2 -g -mword-relocations -ffunction-sections -funsigned-char -fno-strict-aliasing -fwrapv \
            -mno-unaligned-access -D__3DS__ -DPLATFORM_3DS -DF3DEX_GBI -DR_INTERP -DMENU_TOUCH -DMENU_NETLOBBY -DPAD_FIXEDLAYOUT -DSAVEGAMES -DWIDEVIEW -DSTEREO3D -DUSB_DEBUG -DMEM_HEAP_SIZE=0x800000 $(VARIANT_FLAGS) \
            -Iplatform/compat -Iplatform/compat/PR -include platform_prefix.h
-GAME_FLAGS := $(COMMON) -fno-short-enums $(if $(TRACE),-finstrument-functions) -DosGetTime=n64_osGetTime -std=gnu89 -fcommon -w -D_LANGUAGE_C -DHOST_LITTLE_ENDIAN \
+# the public repo's builder version (tools/builder/version3ds.py) on the Options screen; none in the private tree
+PORT_VERSION := $(shell sed -n 's/^VERSION = "\(.*\)"/\1/p' tools/builder/version3ds.py 2>/dev/null)
+GAME_FLAGS := $(COMMON) $(if $(PORT_VERSION),-DD64SS_VERSION='"$(PORT_VERSION)"') -fno-short-enums $(if $(TRACE),-finstrument-functions) -DosGetTime=n64_osGetTime -std=gnu89 -fcommon -w -D_LANGUAGE_C -DHOST_LITTLE_ENDIAN \
               -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types
 PLAT_FLAGS := $(COMMON) -std=gnu99 -fcommon -Wall -Wno-unused-function -Wno-unused-variable -Wno-pointer-to-int-cast \
               -Wno-int-to-pointer-cast -Wno-misleading-indentation -DBUILD_ID='"$(BUILD_ID)"' \

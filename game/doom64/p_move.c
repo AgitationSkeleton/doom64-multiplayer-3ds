@@ -671,6 +671,10 @@ boolean PIT_CheckThing(mobj_t *thing) // 8001A560
 	//
 	if ((thing->flags&MF_SPECIAL) && (tmflags&MF_PICKUP) )
 	{
+		/* [MP] pass over an item they could touch without effect (a key they hold that stays for the others, and
+		   so on): one item is picked up per move, and such an item on top of others hid them (p_inter.c) */
+		if (tmthing->player && P_UselessSpecial(tmthing->player, thing))
+			return true;
 		movething = thing;
 		return true;
 	}

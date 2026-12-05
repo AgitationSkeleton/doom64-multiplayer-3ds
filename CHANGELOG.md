@@ -7,6 +7,27 @@ Each section becomes the notes of its GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-04
+
+### Fixed
+
+- Co-op: keys and other items lying on the same spot could not all be picked up. Doom 64 picks up one item per
+  move, and a key that stays for the other players hid whatever lay under it. On MAP03 the blue key, rocket launcher,
+  soul sphere and red key share one spot, so the red key could never be taken. Items that a player already has and
+  that stay for the others (keys; weapons with Weapon Stay) are now passed over, so the items underneath can be
+  picked up. This applies to every map.
+- Co-op: an item's pickup trigger now runs when the first player takes it, as in single player. Before, items that
+  stay (keys, Weapon Stay weapons) never ran their trigger (MAP03's rocket launcher, MAP01's blue key).
+- Co-op: standing on a key you already have no longer picks it up again every tic, which turned the screen solid
+  yellow.
+- Capture the Flag: a flag whose base was on a weapon or another item could not be taken (LIMEWAR's Twelve-Gauge
+  Terrace, Slime Time and Satan's Coney Island Disco Palace). Items on a base are now moved aside onto the same floor
+  at the start of the map.
+- Pressing next or previous weapon at the end of the weapon list no longer lowers and raises the weapon in hand (the
+  Unmaker "switched" to itself).
+- A level listed in MPINFO but missing from the game data no longer crashes the game; it is left out of the list.
+- The Options screen shows this release's version (it showed the N64 mod's).
+
 ## [1.0.0] - 2026-11-29
 
 First full release. Local wireless play is now tested on hardware (a 2DS XL hosting a 3DS XL).

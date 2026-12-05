@@ -527,16 +527,22 @@ void ST_DrawNumber(int x, int y, int value, int mode, int color) // 8002A79C
 	}
 }
 
-#ifdef MENU_TOUCH
+#if defined(MENU_TOUCH) || defined(XPAD)
 /* [3DS] the N64 button pictures in menu text, as the 3DS's own buttons in words: Start, and C-left / C-right (Y / A
-   in the 3DS menus) */
+   in the 3DS menus). [Xbox] (XPAD) Start, and A for the C-left / C-right pair (the Xbox A button is C-right). */
 static char *ST_TouchText(char *text, char *buf, int max)
 {
     int n = 0;
     while (*text && n < max - 8)
     {
         byte c = (byte)*text++;
+#ifdef XPAD
+        /* the C-left / C-right pair (Controller Pak screens) is A; C-left alone (the password screen's delete) LT */
+        const char *w = (c == 0x8d) ? "START" : (c == 0x84 && (byte)*text == 0x85) ? "" :
+                        (c == 0x84) ? "LT" : (c == 0x85) ? "A" : NULL;
+#else
         const char *w = (c == 0x8d) ? "START" : (c == 0x84) ? "Y" : (c == 0x85) ? "A" : NULL;
+#endif
         if (w)
             while (*w) buf[n++] = *w++;
         else
@@ -551,7 +557,7 @@ void ST_DrawString(int x, int y, char *text, int color) // 8002A930
 {
     byte c;
     int xpos, ypos, index;
-#ifdef MENU_TOUCH
+#if defined(MENU_TOUCH) || defined(XPAD)
     char tbuf[128];
     text = ST_TouchText(text, tbuf, sizeof(tbuf));
 #endif
@@ -627,7 +633,7 @@ int ST_GetCenterTextX(byte *text) // 8002AAF4
 {
     byte c;
     int xpos, index;
-#ifdef MENU_TOUCH
+#if defined(MENU_TOUCH) || defined(XPAD)
     char tbuf[128];
     text = (byte *)ST_TouchText((char *)text, tbuf, sizeof(tbuf));
 #endif
@@ -979,3 +985,4 @@ void ST_DrawSpriteLump(int lump, int x, int y, int alpha)
 
     globallump = -1;
 }
+

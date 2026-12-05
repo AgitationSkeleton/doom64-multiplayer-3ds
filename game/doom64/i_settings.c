@@ -825,6 +825,20 @@ void I_LoadSettings(void)
     }
     sp_autorun = s->sp_autorun;
 
+#ifdef XPAD
+    /* [Xbox] settings saved before the Xbox preset existed hold Modern 2, the N64 default, which does not fit the
+       Xbox pad: an untouched Modern 2 (and multiplayer slots on it) becomes the Xbox preset */
+    for (i = 0; i < 13 && ActualConfiguration[i] == DefaultConfiguration[6][i]; i++) ;
+    if (ConfgNumb == 6 && i == 13)
+    {
+        ConfgNumb = MP_PRESET_XBOX;
+        D_memcpy(ActualConfiguration, DefaultConfiguration[MP_PRESET_XBOX], sizeof(ActualConfiguration));
+    }
+    for (i = 0; i < MAXPLAYERS; i++)
+        if (mpsettings.preset[i] == 6)
+            mpsettings.preset[i] = MP_PRESET_XBOX;
+#endif
+
     S_SetSoundVolume(SfxVolume);
     S_SetMusicVolume(MusVolume);
     I_DebugLog("[d64ss] settings: loaded");

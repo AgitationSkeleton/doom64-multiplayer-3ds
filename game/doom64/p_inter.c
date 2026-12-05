@@ -284,6 +284,72 @@ boolean P_GivePower (player_t *player, powertype_t power) // 8001472C
 
 int ArtifactLookupTable[8] = {0, 1, 1, 2, 1, 2, 2, 3}; // 8005AD60
 
+/*
+==================
+=
+= P_UselessSpecial
+=
+= [MP] True for an item that this player can touch without anything happening: one that stays in the world (keys
+= in every multiplayer mode, weapons with Weapon Stay) and that they already have, a Capture the Flag flag that does
+= nothing for them, or one out of reach. Doom 64 picks up one item per move, the last one PIT_CheckThing meets, so
+= such an item lying on top of others hid them for good: MAP03's delivery spot (blue key, rocket launcher, soul
+= sphere and red key all on one point) never gave out the red key, and flags on weapons could not be taken. Touched
+= every tic, a held key also flashed the screen until it was solid yellow.
+=
+==================
+*/
+
+boolean P_UselessSpecial(player_t *player, mobj_t *special)
+{
+	int w;
+	fixed_t delta;
+
+	if (!MP_ACTIVE() || !player || !player->mo)
+		return false;
+
+	delta = special->z - player->mo->z;
+	if (delta > player->mo->height || delta < -8*FRACUNIT)
+		return true;
+
+	if (CTF_IsFlag(special))
+		return CTF_Useless(special, player->mo);
+
+	switch (special->type)
+	{
+	case MT_ITEM_BLUECARDKEY:    return player->cards[it_bluecard];
+	case MT_ITEM_REDCARDKEY:     return player->cards[it_redcard];
+	case MT_ITEM_YELLOWCARDKEY:  return player->cards[it_yellowcard];
+	case MT_ITEM_BLUESKULLKEY:   return player->cards[it_blueskull];
+	case MT_ITEM_REDSKULLKEY:    return player->cards[it_redskull];
+	case MT_ITEM_YELLOWSKULLKEY: return player->cards[it_yellowskull];
+
+	/* as P_TouchSpecialThing passes 'dropped' to P_GiveWeapon */
+	case MT_WEAP_BFG:      w = wp_bfg; break;
+	case MT_WEAP_CHAINSAW: w = wp_chainsaw; break;
+	case MT_WEAP_LAUNCHER: w = wp_missile; break;
+	case MT_WEAP_PLASMA:   w = wp_plasma; break;
+	case MT_WEAP_LCARBINE: w = wp_laser; break;
+	case MT_WEAP_CHAINGUN: if (special->flags & MF_DROPPED) return false; w = wp_chaingun; break;
+	case MT_WEAP_SHOTGUN:  if (special->flags & MF_DROPPED) return false; w = wp_shotgun; break;
+	case MT_WEAP_SSHOTGUN: if (special->flags & MF_DROPPED) return false; w = wp_supershotgun; break;
+	default:
+		return false;
+	}
+
+	return MP_WeaponStay() && player->weaponowned[w];
+}
+
+/* [MP] run an item's pickup trigger (MTF_ONTOUCH) */
+static void P_TouchTrigger(mobj_t *special, mobj_t *toucher)
+{
+	if (!P_ActivateLineByTag(special->tid, toucher))
+	{
+		macroqueue[macroidx1].activator = toucher;
+		macroqueue[macroidx1].tag = special->tid;
+		macroidx1 = (macroidx1 + 1) & 3;
+	}
+}
+
 void P_TouchSpecialThing (mobj_t *special, mobj_t *toucher) // 80014810
 {
 	player_t	*player;
@@ -302,6 +368,9 @@ void P_TouchSpecialThing (mobj_t *special, mobj_t *toucher) // 80014810
 	mp_keepspecial = false;
 	if (toucher->health <= 0)
 		return;						/* can happen with a sliding player corpse */
+
+	if (P_UselessSpecial(player, special))
+		return;						/* [MP] a key or weapon they already have that stays for others, and the like */
 
 	if (CTF_IsFlag(special) && CTF_Touch(special, toucher))
 		return;						/* [MP] Capture the Flag: flags are not demon keys (mp_ctf.c) */
@@ -650,7 +719,9 @@ void P_TouchSpecialThing (mobj_t *special, mobj_t *toucher) // 80014810
 
 	if (mp_keepspecial)
 	{
-		/* [MP] weapon stay / shared keys: item stays, no trigger re-fire */
+		/* [MP] weapon stay / shared keys: the item stays. Its pickup trigger runs once, for whoever takes it first,
+		   as it would have in single player (MAP03's rocket launcher brings the soul sphere and the red key; MAP01's
+		   blue key opens the way on); it never ran at all before. */
 		mp_keepspecial = false;
 		player->bonuscount += BONUSADD;
 		if (MP_ISHUMAN(player))
@@ -658,6 +729,11 @@ void P_TouchSpecialThing (mobj_t *special, mobj_t *toucher) // 80014810
 			mp_soundowner = PLAYERNUM(player); /* [MP] at that player's volume */
 			S_StartSound(NULL, sound);
 			mp_soundowner = -1;
+		}
+		if (special->flags & MF_TRIGTOUCH)
+		{
+			special->flags &= ~MF_TRIGTOUCH;
+			P_TouchTrigger(special, toucher);
 		}
 		return;
 	}
@@ -678,12 +754,7 @@ void P_TouchSpecialThing (mobj_t *special, mobj_t *toucher) // 80014810
 	if(special->flags & MF_TRIGTOUCH)
     {
     runtrigger:
-        if(!P_ActivateLineByTag(special->tid, toucher))
-        {
-            macroqueue[macroidx1].activator = toucher;
-            macroqueue[macroidx1].tag = special->tid;
-            macroidx1 = (macroidx1 + 1) & 3;
-        }
+        P_TouchTrigger(special, toucher);
     }
 }
 
