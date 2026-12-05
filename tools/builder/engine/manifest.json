@@ -1,10 +1,10 @@
 {
-  "build": "v1.0.0-beta.1-2-g4919263-4919263",
+  "build": "v1.0.0-2-g41efbcd-41efbcd",
   "variant": "release",
-  "source": "491926358ef263c0bd43d57d7208a66c1292d772",
+  "source": "41efbcd4b77854d84e3a27223c2ba094999d4601",
   "dirty": false,
   "sha256": {
-    "engine.3dsx": "44e26cf7be68bca4e68073fe607869ada7c7a7b22ca6ba8e35fb4ab1033245a8",
-    "engine.cia": "81c7d7ee77a84f6af6d91701f993ba7886d27af44349e27e7036bfd6786e5a96"
+    "engine.3dsx": "3ee390d67999af40dd53cc88672198af68dd598acb9ef0d3666465ed8c137a56",
+    "engine.cia": "f37a991cca2594cccc23fc6b588b229b377f66efd947dde7775bc806e0af7ccd"
   }
 }
